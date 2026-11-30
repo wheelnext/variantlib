@@ -232,6 +232,8 @@ ignore = [
     # definitions, as determined by the presence of a bool type hint.
     "FBT002", # Checks for the use of boolean positional arguments in function
     # definitions, as determined by the presence of a boolean default value.
+    "INP001",  # Checks for packages that are missing an __init__.py file.
+    # (misfires on test packages)
     "N806",    # Checks for the use of non-lowercase variable names in functions.
     "N815",    # Checks for class variable names that follow the mixedCase convention.
     "PLR0913", # Checks for function definitions that include too many arguments.

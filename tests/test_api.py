@@ -383,7 +383,9 @@ def test_make_variant_dist_info(
             {
                 "ns1": {
                     VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["ns1-provider >= 1.2.3"],
-                    VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "ns1_provider.plugin:NS1Plugin",
+                    VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                        "ns1_provider.plugin:NS1Plugin"
+                    ),
                 },
                 "ns2": {
                     VARIANT_INFO_PROVIDER_REQUIRES_KEY: [
@@ -680,7 +682,9 @@ def test_make_variant_dist_info_expand_aot_plugin_properties(
         provider_data.update(
             {
                 VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
-                VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "tests.mocked_plugins:MockedAoTPlugin",
+                VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                    "tests.mocked_plugins:MockedAoTPlugin"
+                ),
             }
         )
     else:

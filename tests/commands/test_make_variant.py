@@ -109,7 +109,8 @@ def test_make_variant(
     [
         (
             [],
-            "error: one of the following arguments is required: -p/--property, --null-variant"
+            "error: one of the following arguments is required: "
+            "-p/--property, --null-variant"
             if sys.version_info >= (3, 16)
             else "error: one of the arguments -p/--property --null-variant is required",
         ),

@@ -376,11 +376,15 @@ def test_load_plugin_invalid_arg() -> None:
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "test_namespace": {
                         VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
-                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "tests.mocked_plugins:MockedPluginA",
+                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                            "tests.mocked_plugins:MockedPluginA"
+                        ),
                     },
                     "second_namespace": {
                         VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
-                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "tests.mocked_plugins:MockedPluginB",
+                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                            "tests.mocked_plugins:MockedPluginB"
+                        ),
                     },
                 },
                 VARIANT_INFO_VARIANT_DATA_KEY: {},

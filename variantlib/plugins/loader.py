@@ -132,6 +132,7 @@ class BasePluginLoader:
             for plugin_api in plugin_apis:
                 cmd_args += ["--plugin-api", plugin_api]
 
+            # ruff: noqa: S603
             process = subprocess.run(
                 [self._python_executable, script, *cmd_args],
                 input=commands,

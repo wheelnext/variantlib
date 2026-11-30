@@ -50,7 +50,8 @@ class VariantFeatureConfig(BaseModel):
                     lambda v: validate_type(v, list[VariantFeatureValue]),
                     lambda v: validate_list_matches_re(v, VALIDATION_VALUE_REGEX),  # pyright: ignore[reportArgumentType]
                     lambda v: validate_list_min_len(v, 1),  # pyright: ignore[reportArgumentType]
-                    validate_list_all_unique,  # pyright: ignore[reportArgumentType]
+                    # ruff: noqa: PLW0108 (confuses mypy)
+                    lambda v: validate_list_all_unique(v),  # pyright: ignore[reportArgumentType]
                 ],
                 value=val,
             )
