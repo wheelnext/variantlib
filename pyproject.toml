@@ -273,4 +273,4 @@ line-ending = "auto"
 exclude = ["flit/**/*.py"]
 
 [tool.ruff.lint.isort]
-force-single-line = true
+force-single-line = false
