@@ -12,7 +12,7 @@ from contextlib import suppress
 from importlib.metadata import Distribution, entry_points
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Self, cast
 
 from packaging.markers import default_environment
 
@@ -31,11 +31,6 @@ if TYPE_CHECKING:
         VariantFeatureValue,
         VariantNamespace,
     )
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 
 logger = logging.getLogger(__name__)
 
@@ -135,6 +130,7 @@ class BasePluginLoader:
             for plugin_api in plugin_apis:
                 cmd_args += ["--plugin-api", plugin_api]
 
+            # ruff: noqa: S603
             process = subprocess.run(
                 [self._python_executable, script, *cmd_args],
                 input=commands,

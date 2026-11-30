@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import tomlkit
 
@@ -16,6 +16,7 @@ from variantlib.constants import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import Any
 
 
 def test_update_pyproject_toml(

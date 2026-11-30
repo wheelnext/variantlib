@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import re
-from typing import Literal, TypedDict
+from typing import TYPE_CHECKING, TypedDict
+
+if TYPE_CHECKING:
+    from typing import Literal
+
 
 NULL_VARIANT_LABEL = "null"
 CONFIG_FILENAME = "variants.toml"

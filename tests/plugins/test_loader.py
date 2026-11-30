@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-import sys
+import tomllib
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -34,12 +34,6 @@ from variantlib.variants_json import VariantsJson
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import ClassVar
-
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
 
 
 GET_CONFIG_METHODS = ["get_all_configs", "get_supported_configs"]
@@ -381,11 +375,15 @@ def test_load_plugin_invalid_arg() -> None:
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "test_namespace": {
                         VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
-                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "tests.mocked_plugins:MockedPluginA",
+                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                            "tests.mocked_plugins:MockedPluginA"
+                        ),
                     },
                     "second_namespace": {
                         VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
-                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "tests.mocked_plugins:MockedPluginB",
+                        VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: (
+                            "tests.mocked_plugins:MockedPluginB"
+                        ),
                     },
                 },
                 VARIANT_INFO_VARIANT_DATA_KEY: {},

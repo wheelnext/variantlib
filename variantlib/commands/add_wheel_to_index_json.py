@@ -91,7 +91,7 @@ def add_wheel_to_index_json(args: list[str]) -> None:
 
     # ==================== Load Existing Wheel Variant JSON file ==================== #
 
-    variant_json: None | VariantsJson = None
+    variant_json: VariantsJson | None = None
 
     if input_json_file is not None:
         with input_json_file.open(mode="r") as f:

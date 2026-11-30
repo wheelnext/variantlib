@@ -14,7 +14,7 @@ def get_all_configs(
 ) -> list[FeatConfig]:
     return [
         FeatConfig("feat1", ["val1a", "val1b", "val1c"]),
-        FeatConfig("feat2", ["val2a", "val2b",]),
+        FeatConfig("feat2", ["val2a", "val2b"]),
     ]
 
 

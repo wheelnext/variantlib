@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import json
-import sys
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from variantlib.constants import (
     VARIANT_INFO_DEFAULT_PRIO_KEY,
@@ -26,12 +25,7 @@ from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
+    from typing import Any, Self
 
 
 @dataclass(init=False)
