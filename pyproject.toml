@@ -33,7 +33,10 @@ cli = [
     "tomlkit>=0.13,<1",
     "tzlocal>=3.0,<6",
 ]
+
+[dependency-groups]
 dev = [
+    { include-group = "test" },
     "check-manifest",
     "mypy==1.15.0",      # https://github.com/python/mypy
     # Pre Commit Hooks
@@ -94,7 +97,7 @@ env_list = ["3.10", "3.11", "3.12", "3.13", "pypy3.10", "pypy3.10", "pypy3.11"]
 
 [tool.tox.env_run_base]
 description = "Run tests under {base_python}"
-extras = ["test"]
+dependency_groups = ["test"]
 commands = [
     ["pytest", "-nauto"],
 ]
