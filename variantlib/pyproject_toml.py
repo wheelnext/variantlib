@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -12,13 +11,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-    import tomllib
-else:
-    import tomli as tomllib
-    from typing_extensions import Self
+import tomllib
+from typing import Self
 
 
 @dataclass(init=False)

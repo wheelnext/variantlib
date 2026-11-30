@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
-import sys
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from functools import cached_property
+from typing import Self
 
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
@@ -30,12 +30,6 @@ from variantlib.validators.base import (
     validate_type,
 )
 from variantlib.validators.combining import validate_and
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-
 
 VARIANT_HASH_LENGTH = 8
 

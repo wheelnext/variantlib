@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-import sys
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -36,11 +35,7 @@ if TYPE_CHECKING:
     from typing import ClassVar
 
 
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
-
+import tomllib
 
 GET_CONFIG_METHODS = ["get_all_configs", "get_supported_configs"]
 RANDOM_STUFF = 123

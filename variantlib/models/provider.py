@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -28,11 +27,6 @@ from variantlib.validators.combining import validate_and
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-if sys.version_info >= (3, 11):
-    pass
-else:
-    pass
-
 
 @dataclass(frozen=True)
 class VariantFeatureConfig(BaseModel):
@@ -56,7 +50,7 @@ class VariantFeatureConfig(BaseModel):
                     lambda v: validate_type(v, list[VariantFeatureValue]),
                     lambda v: validate_list_matches_re(v, VALIDATION_VALUE_REGEX),  # pyright: ignore[reportArgumentType]
                     lambda v: validate_list_min_len(v, 1),  # pyright: ignore[reportArgumentType]
-                    lambda v: validate_list_all_unique(v),  # pyright: ignore[reportArgumentType]
+                    validate_list_all_unique,  # pyright: ignore[reportArgumentType]
                 ],
                 value=val,
             )

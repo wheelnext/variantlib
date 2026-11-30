@@ -107,10 +107,12 @@ def test_make_variant(
 @pytest.mark.parametrize(
     ("args", "error"),
     [
-        ([],
-         "error: one of the following arguments is required: -p/--property, --null-variant"
-         if sys.version_info >= (3, 16) else
-         "error: one of the arguments -p/--property --null-variant is required"),
+        (
+            [],
+            "error: one of the following arguments is required: -p/--property, --null-variant"
+            if sys.version_info >= (3, 16)
+            else "error: one of the arguments -p/--property --null-variant is required",
+        ),
         (["--property=x::y"], "argument -p/--property: invalid from_str value"),
         (
             ["--property=x::y::z", "--variant-label=null"],

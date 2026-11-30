@@ -24,13 +24,8 @@ if TYPE_CHECKING:
         VariantNamespace,
     )
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-    import tomllib
-else:
-    import tomli as tomllib
-    from typing_extensions import Self
+import tomllib
+from typing import Self
 
 logger = logging.getLogger(__name__)
 
@@ -122,17 +117,17 @@ class VariantConfiguration:
 
     @classproperty
     @check_initialized
-    def namespace_priorities(cls) -> list[VariantNamespace]:
-        return cls._config.namespace_priorities  # type: ignore[union-attr]
+    def namespace_priorities(self) -> list[VariantNamespace]:
+        return self._config.namespace_priorities  # type: ignore[union-attr]
 
     @classproperty
     @check_initialized
-    def feature_priorities(cls) -> dict[VariantNamespace, list[VariantFeatureName]]:
-        return cls._config.feature_priorities  # type: ignore[union-attr]
+    def feature_priorities(self) -> dict[VariantNamespace, list[VariantFeatureName]]:
+        return self._config.feature_priorities  # type: ignore[union-attr]
 
     @classproperty
     @check_initialized
     def property_priorities(
-        cls,
+        self,
     ) -> dict[VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]]:
-        return cls._config.property_priorities  # type: ignore[union-attr]
+        return self._config.property_priorities  # type: ignore[union-attr]

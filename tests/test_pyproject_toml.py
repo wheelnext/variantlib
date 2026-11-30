@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import itertools
-import sys
+import tomllib
 from typing import TYPE_CHECKING
 
 import pytest
@@ -26,11 +26,6 @@ from variantlib.models.variant import VariantDescription, VariantProperty
 from variantlib.models.variant_info import ProviderInfo
 from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
 
 if TYPE_CHECKING:
     from typing import Any
