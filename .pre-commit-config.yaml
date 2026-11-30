@@ -29,15 +29,24 @@ repos:
         args: ["--check"]
 
   # Run the Ruff linter.
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.1
+  - repo: local
     hooks:
       # Linter
       - id: ruff-check
+        name: ruff check
+        entry: uv run --locked --extra dev ruff check --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
         args: [--fix, --exit-non-zero-on-fix]
         exclude: ^tests/artifacts/
       # Formatter
       - id: ruff-format
+        name: ruff format
+        entry: uv run --locked --extra dev ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter, markdown]
+        require_serial: true
         exclude: ^tests/artifacts/
 
     # Use a Local Workflow to ensure that `mypy` picks up all the local up-to-date dependencies
