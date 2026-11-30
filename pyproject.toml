@@ -6,7 +6,7 @@ build-backend = "flit_core.buildapi"
 name = "variantlib"
 description = "A library to provide support for variants"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [
     { name = "Jonathan Dekhtiar", email = "jonathan@dekhtiar.com" },
