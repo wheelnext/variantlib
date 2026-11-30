@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import random
 from functools import cached_property
-from typing import Any
+from typing import TYPE_CHECKING
 
 import pytest
 from deepdiff import DeepDiff
@@ -21,6 +21,9 @@ from variantlib.resolver.filtering import (
 )
 from variantlib.resolver.lib import filter_variants, sort_and_filter_supported_variants
 from variantlib.resolver.sorting import sort_variant_properties
+
+if TYPE_CHECKING:
+    from typing import Any
 
 
 def deep_diff(

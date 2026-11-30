@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from variantlib.constants import (
     VARIANT_INFO_DEFAULT_PRIO_KEY,
@@ -25,9 +25,7 @@ from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-
-
-from typing import Self
+    from typing import Any, Self
 
 
 @dataclass(init=False)

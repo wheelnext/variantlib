@@ -5,7 +5,7 @@ import hashlib
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from functools import cached_property
-from typing import Self
+from typing import TYPE_CHECKING
 
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
@@ -30,6 +30,10 @@ from variantlib.validators.base import (
     validate_type,
 )
 from variantlib.validators.combining import validate_and
+
+if TYPE_CHECKING:
+    from typing import Self
+
 
 VARIANT_HASH_LENGTH = 8
 

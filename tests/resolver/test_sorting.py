@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from typing import Any
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -18,6 +18,9 @@ from variantlib.resolver.sorting import (
     sort_variant_properties,
     sort_variants_descriptions,
 )
+
+if TYPE_CHECKING:
+    from typing import Any
 
 # ========================= get_property_priorities =========================== #
 

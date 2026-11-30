@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -34,8 +35,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import ClassVar
 
-
-import tomllib
 
 GET_CONFIG_METHODS = ["get_all_configs", "get_supported_configs"]
 RANDOM_STUFF = 123

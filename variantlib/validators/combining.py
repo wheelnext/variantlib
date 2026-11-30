@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, TypeVar
 
 from variantlib.errors import ValidationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
 logger = logging.getLogger(__name__)
 

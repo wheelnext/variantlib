@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
 from variantlib.constants import VALIDATION_NAMESPACE_REGEX
 from variantlib.models.base import BaseModel
@@ -14,7 +14,7 @@ from variantlib.validators.base import validate_list_matches_re, validate_type
 from variantlib.validators.combining import validate_and
 
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, Self
 
 
 @dataclass(frozen=True)

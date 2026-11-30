@@ -6,7 +6,7 @@ import json
 import sys
 from dataclasses import dataclass
 from functools import reduce
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 # The following imports are replaced with temporary paths by the plugin
 # loader. We are using the original imports here to facilitate static
@@ -16,6 +16,7 @@ from variantlib.validators.base import ValidationError, validate_type
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import Any
 
 
 @dataclass(frozen=True)
