@@ -28,7 +28,7 @@ from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, Literal
 
 
 TOML_DATA_MINIMAL = f"""
@@ -532,7 +532,9 @@ def test_static_properties_missing_priorities() -> None:
         )
 
 
-PROVIDER_TEST_VALUES = {
+PROVIDER_TEST_VALUES: dict[
+    Literal["requires", "build-requires", "static-properties", "builtin"], Any
+] = {
     VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["test"],
     VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY: ["test"],
     VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY: {"f": ["v"]},
@@ -549,7 +551,11 @@ PROVIDER_TEST_VALUES = {
         *itertools.combinations(PROVIDER_TEST_VALUES, 4),
     ],
 )
-def test_mutually_exclusive_keys(keys: tuple[str, ...]) -> None:
+def test_mutually_exclusive_keys(
+    keys: tuple[
+        Literal["requires", "build-requires", "static-properties", "builtin"], ...
+    ],
+) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns: "
@@ -576,7 +582,9 @@ def test_mutually_exclusive_keys(keys: tuple[str, ...]) -> None:
     "key",
     [VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY, VARIANT_INFO_PROVIDER_BUILTIN_KEY],
 )
-def test_unexpected_plugin_api(key: str) -> None:
+def test_unexpected_plugin_api(
+    key: Literal["requires", "build-requires", "static-properties", "builtin"],
+) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns: "

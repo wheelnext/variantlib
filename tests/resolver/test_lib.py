@@ -711,7 +711,7 @@ def test_sort_and_filter_supported_variants_validation_errors(
     with pytest.raises(ValidationError):
         sort_and_filter_supported_variants(
             vdescs=vdescs,
-            supported_vprops=vprops,  # type: ignore[arg-type]
+            supported_vprops=vprops,  # ty: ignore[invalid-argument-type]
             namespace_priorities=["a"],
             feature_priorities=feature_priorities,
         )

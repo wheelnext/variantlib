@@ -100,7 +100,7 @@ def _validate_type(value: Any, expected_type: type) -> type | None:
                 # Use subscription for Python 3.14's Union; its members are dynamic.
                 key_ored = cast("Any", Union)[(key_type, *incorrect_key_types)]
                 value_ored = cast("Any", Union)[(value_type, *incorrect_value_types)]
-                return list_type[key_ored, value_ored]  # type: ignore[no-any-return,index]
+                return list_type[key_ored, value_ored]
 
         else:
             (item_type,) = get_args(expected_type)
@@ -110,10 +110,10 @@ def _validate_type(value: Any, expected_type: type) -> type | None:
                 incorrect_types.discard(None)
                 if incorrect_types:
                     ored = cast("Any", Union)[(item_type, *incorrect_types)]
-                    return list_type[ored]  # type: ignore[no-any-return,index]
+                    return list_type[ored]
 
     # Protocols and Iterable must enable subclassing to pass
-    elif issubclass(expected_type, (Protocol, Iterable)):  # type: ignore[arg-type]
+    elif issubclass(expected_type, (Protocol, Iterable)):
         if not isinstance(value, expected_type):
             return type(value)
 

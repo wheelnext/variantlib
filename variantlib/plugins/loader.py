@@ -81,9 +81,9 @@ class BasePluginLoader:
         commands: dict[str, Any],
         args: Collection[str] = (),
     ) -> dict[str, Any]:
-        _plugin_apis: tuple[str] = tuple(plugin_apis)  # type: ignore[assignment]
+        _plugin_apis: tuple[str, ...] = tuple(plugin_apis)
         _commands = json.dumps(commands).encode("utf8")
-        _args: tuple[str] = tuple(args)  # type: ignore[assignment]
+        _args: tuple[str, ...] = tuple(args)
 
         cache_key = hash((_plugin_apis, _commands, _args))
 
@@ -99,11 +99,12 @@ class BasePluginLoader:
         return result
 
     def _run_call_subprocess(
-        self, plugin_apis: tuple[str], commands: bytes, args: tuple[str]
+        self, plugin_apis: tuple[str, ...], commands: bytes, args: tuple[str, ...]
     ) -> dict[str, Any]:
         with TemporaryDirectory(prefix="variantlib") as temp_dir:
             # Copy `variantlib/plugins/loader.py` into the temp_dir
             script = Path(temp_dir) / "loader.py"
+            assert __package__ is not None
             script.write_bytes(
                 (importlib.resources.files(__package__) / "_subprocess.py")
                 .read_bytes()

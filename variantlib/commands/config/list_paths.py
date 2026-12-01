@@ -12,7 +12,7 @@ try:
     from tzlocal import get_localzone  # pyright: ignore[reportAssignmentType]
 except ImportError:
 
-    def get_localzone() -> None:  # type: ignore[misc]
+    def get_localzone() -> None:
         return None
 
 

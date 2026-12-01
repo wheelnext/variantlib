@@ -151,7 +151,7 @@ class IncorrectListTypePlugin(ExceptionPluginBase):
     returned_value = (
         VariantFeatureConfig("k1", ["v1"], multi_value=False),
         VariantFeatureConfig("k2", ["v2"], multi_value=False),
-    )  # type: ignore[assignment]
+    )  # ty: ignore[invalid-assignment]
 
 
 @pytest.mark.parametrize("method", GET_CONFIG_METHODS)
@@ -196,9 +196,9 @@ def test_get_configs_empty_list() -> None:
 
 class IncorrectListMemberTypePlugin(ExceptionPluginBase):
     returned_value: ClassVar[list[VariantFeatureConfigType]] = [
-        {"k1": ["v1"], "k2": ["v2"]},  # type: ignore[list-item]
-        1,  # type: ignore[list-item]
-    ]
+        {"k1": ["v1"], "k2": ["v2"]},
+        1,
+    ]  # ty: ignore[invalid-assignment]
 
 
 @pytest.mark.parametrize("method", GET_CONFIG_METHODS)

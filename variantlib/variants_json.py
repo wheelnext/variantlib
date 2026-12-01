@@ -147,5 +147,5 @@ class VariantsJson(VariantInfo):
         return False
 
     def _process(self, variant_table: VariantsJsonDict) -> None:
-        validator = KeyTrackingValidator(None, variant_table)  # type: ignore[arg-type]
+        validator = KeyTrackingValidator(None, variant_table)
         self._process_common(validator)
