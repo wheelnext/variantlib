@@ -620,3 +620,112 @@ def test_package_defined_properties(include_aot_plugins: bool) -> None:
         else:
             with pytest.raises(AssertionError):
                 loader.get_all_configs()
+
+
+class MockedPluginOverride(PluginType):
+    @classmethod
+    def get_all_configs(cls) -> list[VariantFeatureConfigType]:
+        return [
+            VariantFeatureConfig("ov1", ["ov1val", "ov2val"], multi_value=False),
+        ]
+
+    @classmethod
+    def get_supported_configs(cls) -> list[VariantFeatureConfigType]:
+        return [
+            VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+        ]
+
+
+def test_plugin_overrides() -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=[
+            "test_namespace",
+            "second_namespace",
+        ],
+        providers={
+            "test_namespace": ProviderInfo(
+                requires=["variantlib"],
+                plugin_api="tests.mocked_plugins:PluginThatDoesNotExist",
+            ),
+            "second_namespace": ProviderInfo(
+                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginB"
+            ),
+        },
+    )
+
+    with PluginLoader(
+        variant_info,
+        plugin_overrides={"test_namespace": MockedPluginOverride},
+        include_aot_plugins=True,
+    ) as loader:
+        assert set(loader.namespaces) == {"test_namespace", "second_namespace"}
+        assert loader.get_all_configs() == {
+            "second_namespace": ProviderConfig(
+                namespace="second_namespace",
+                configs=[
+                    VariantFeatureConfig(
+                        "name3", ["val3a", "val3b", "val3c"], multi_value=False
+                    ),
+                ],
+            ),
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig(
+                        "ov1", ["ov1val", "ov2val"], multi_value=False
+                    ),
+                ],
+            ),
+        }
+        assert loader.get_supported_configs() == {
+            "second_namespace": ProviderConfig(
+                namespace="second_namespace",
+                configs=[
+                    VariantFeatureConfig("name3", ["val3a"], multi_value=False),
+                ],
+            ),
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+                ],
+            ),
+        }
+
+
+def test_plugin_overrides_builtin() -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=[
+            "test_namespace",
+        ],
+        providers={
+            "test_namespace": ProviderInfo(
+                builtin="frobnicate",
+            ),
+        },
+    )
+
+    with PluginLoader(
+        variant_info,
+        plugin_overrides={"test_namespace": MockedPluginOverride},
+        include_aot_plugins=True,
+    ) as loader:
+        assert set(loader.namespaces) == {"test_namespace"}
+        assert loader.get_all_configs() == {
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig(
+                        "ov1", ["ov1val", "ov2val"], multi_value=False
+                    ),
+                ],
+            ),
+        }
+        assert loader.get_supported_configs() == {
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+                ],
+            ),
+        }
