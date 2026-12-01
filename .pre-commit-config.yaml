@@ -28,7 +28,7 @@ repos:
       - id: uv-lock
         args: ["--check"]
 
-  # Run the Ruff linter.
+  # Run the Ruff linter and ty type checker.
   - repo: local
     hooks:
       # Linter
@@ -48,26 +48,14 @@ repos:
         types_or: [python, pyi, jupyter, markdown]
         require_serial: true
         exclude: ^tests/artifacts/
-
-    # Use a Local Workflow to ensure that `mypy` picks up all the local up-to-date dependencies
-  - repo: local
-    hooks:
-      - args:
-          [
-            "run",
-            "--",
-            "--cache-fine-grained",
-            "--config-file",
-            "pyproject.toml",
-          ]
-        description: Static type checker for Python
-        # https://github.com/pre-commit/mirrors-mypy/blob/main/.pre-commit-hooks.yaml
-        entry: dmypy
-        id: mypy
+      # Type checker
+      - id: ty
+        name: ty check
+        entry: uv run --locked --group dev ty check --force-exclude
         language: system
-        name: mypy
-        require_serial: true
         types_or: [python, pyi]
+        require_serial: true
+        exclude: ^tests/artifacts/
 
   # - repo: https://github.com/pre-commit/mirrors-mypy
   #   rev: v1.15.0
