@@ -39,15 +39,15 @@ def test_variantprop_initialization() -> None:
 def test_variantprop_invalid_type() -> None:
     # Invalid initialization for provider (should raise ValidationError)
     with pytest.raises(ValidationError):
-        VariantProperty(namespace="omnicorp", feature="custom_feat", value=123)  # type: ignore[arg-type]
+        VariantProperty(namespace="omnicorp", feature="custom_feat", value=123)  # ty: ignore[invalid-argument-type]
 
     # Invalid initialization for feature (should raise ValidationError)
     with pytest.raises(ValidationError):
-        VariantProperty(namespace="omnicorp", feature=123, value="secret_value")  # type: ignore[arg-type]
+        VariantProperty(namespace="omnicorp", feature=123, value="secret_value")  # ty: ignore[invalid-argument-type]
 
     # Invalid initialization for value (should raise ValidationError)
     with pytest.raises(ValidationError):
-        VariantProperty(namespace="omnicorp", feature="custom_feat", value=123)  # type: ignore[arg-type]
+        VariantProperty(namespace="omnicorp", feature="custom_feat", value=123)  # ty: ignore[invalid-argument-type]
 
 
 def test_variantprop_data() -> None:
@@ -244,7 +244,7 @@ def test_variantdescription_initialization() -> None:
 def test_variantdescription_invalid_data() -> None:
     # Test invalid data (not a list or tuple)
     with pytest.raises(ValidationError):
-        VariantDescription("invalid_data")  # type: ignore[arg-type]
+        VariantDescription("invalid_data")  # ty: ignore[invalid-argument-type]
 
     # Test data containing non-VariantProperty instances
     invalid_vprop = {
@@ -253,7 +253,7 @@ def test_variantdescription_invalid_data() -> None:
         "value": "secret_value",
     }
     with pytest.raises(ValidationError):
-        VariantDescription([invalid_vprop])  # type: ignore[list-item]
+        VariantDescription([invalid_vprop])  # ty: ignore[invalid-argument-type]
 
 
 def test_variantdescription_duplicate_data() -> None:

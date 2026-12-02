@@ -81,7 +81,7 @@ def test_invalid_name_type_in_vfeat_config() -> None:
     """Test an invalid name - VariantFeatureConfig raises a ValidationError."""
     with pytest.raises(ValidationError):
         # Expecting string for `name`
-        VariantFeatureConfig(name=1, values=["7", "4", "8", "12"], multi_value=True)  # type: ignore[arg-type]
+        VariantFeatureConfig(name=1, values=["7", "4", "8", "12"], multi_value=True)  # ty: ignore[invalid-argument-type]
 
 
 def test_invalid_values_type_in_vfeat_config() -> None:
@@ -89,7 +89,7 @@ def test_invalid_values_type_in_vfeat_config() -> None:
     with pytest.raises(ValidationError):
         VariantFeatureConfig(
             name="attr_name_a",
-            values="not_a_list",  # type: ignore[arg-type]
+            values="not_a_list",  # ty: ignore[invalid-argument-type]
             multi_value=True,
         )  # Expecting a list for `values`
 
@@ -99,7 +99,7 @@ def test_vfeat_config_invalid_values_type() -> None:
     with pytest.raises(ValidationError):
         VariantFeatureConfig(
             name="attr_name_a",
-            values="invalid_values",  # type: ignore[arg-type]
+            values="invalid_values",  # ty: ignore[invalid-argument-type]
             multi_value=True,
         )
 
@@ -107,7 +107,7 @@ def test_vfeat_config_invalid_values_type() -> None:
 def test_vfeat_config_non_string_name() -> None:
     """Test that non-string name in VariantFeatureConfig raise an error."""
     with pytest.raises(ValidationError):
-        VariantFeatureConfig(name=12345, values=["7", "4", "8", "12"], multi_value=True)  # type: ignore[arg-type]
+        VariantFeatureConfig(name=12345, values=["7", "4", "8", "12"], multi_value=True)  # ty: ignore[invalid-argument-type]
 
 
 def test_name_config_repr() -> None:
@@ -153,7 +153,7 @@ def test_provider_config_invalid_namespace_type() -> None:
     """Test that an invalid namespace type raises a validation error."""
     with pytest.raises(ValidationError):
         ProviderConfig(
-            namespace=1,  # type: ignore[arg-type]
+            namespace=1,  # ty: ignore[invalid-argument-type]
             configs=[
                 VariantFeatureConfig(
                     name="attr_name_a", values=["7", "4", "8", "12"], multi_value=True
@@ -167,7 +167,7 @@ def test_provider_config_invalid_configs_type() -> None:
     with pytest.raises(ValidationError):
         ProviderConfig(
             namespace="provider_name",
-            configs="not_a_list_of_vfeat_configs",  # type: ignore[arg-type]
+            configs="not_a_list_of_vfeat_configs",  # ty: ignore[invalid-argument-type]
         )
 
 
@@ -177,7 +177,7 @@ def test_provider_config_invalid_name_type_in_configs() -> None:
     with pytest.raises(ValidationError):
         ProviderConfig(
             namespace="provider_name",
-            configs=[{"name": "attr_name_a", "values": ["7", "4", "8", "12"]}],  # type: ignore[list-item]
+            configs=[{"name": "attr_name_a", "values": ["7", "4", "8", "12"]}],  # ty: ignore[invalid-argument-type]
         )
 
 
@@ -197,8 +197,8 @@ def test_provider_config_invalid_vfeat_config_type() -> None:
                 VariantFeatureConfig(
                     name="attr_name_a", values=["7", "4", "8", "12"], multi_value=True
                 ),
-                SimpleNamespace(name=1, values=["1", "2"], multi_value=True),  # type: ignore[list-item]
-            ],
+                SimpleNamespace(name=1, values=["1", "2"], multi_value=True),
+            ],  # ty: ignore[invalid-argument-type]
         )
 
 

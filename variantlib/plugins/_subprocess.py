@@ -6,7 +6,7 @@ import json
 import sys
 from dataclasses import dataclass
 from functools import reduce
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 # The following imports are replaced with temporary paths by the plugin
 # loader. We are using the original imports here to facilitate static
@@ -50,9 +50,7 @@ def load_plugins(plugin_apis: list[str]) -> Generator[PluginType]:
                 f"{', '.join(sorted(missing_attributes))})"
             )
 
-        # TODO: mypy complains about ModuleType -> PluginType conversion when PluginType
-        # contains class methods but not otherwise. Need to confirm if it's a mypy bug.
-        yield plugin_instance  # type: ignore[misc]
+        yield cast("PluginType", plugin_instance)
 
 
 def process_configs(

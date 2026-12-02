@@ -38,11 +38,11 @@ cli = [
 dev = [
     { include-group = "test" },
     "check-manifest",
-    "mypy==1.15.0",      # https://github.com/python/mypy
     # Pre Commit Hooks
     "prek>=0.5,<1.0",    # https://github.com/j178/prek
     # Linting
     "ruff>=0.17,<0.18",
+    "ty>=1,<2",
 ]
 test = [
     "build>=1.2.0,<2",
@@ -86,11 +86,6 @@ get-configs = "variantlib.commands.plugins.get_configs:get_configs"
 testpaths = ["tests/"]
 addopts = "-vvv --cov=variantlib --cov-report=term-missing --no-cov-on-fail"
 
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-check_untyped_defs = true
-
 [tool.tox]
 requires = ["tox>=4.19"]
 env_list = ["3.11", "3.12", "3.13", "3.14", "3.15", "3.16", "pypy3.11", "pypy3.12"]
@@ -101,36 +96,6 @@ dependency_groups = ["test"]
 commands = [
     ["pytest", "-nauto"],
 ]
-
-# ==== mypy ====
-[tool.mypy]
-exclude = [
-  ".github",
-  ".ipython",
-  ".hypothesis",
-  ".mypy_cache",
-  ".pytest_cache",
-  ".ruff_cache",
-  ".uv",
-  ".venv",
-  ".workdir",
-  "~/.cache",
-  "**/__pycache__/**",
-  "assets",
-  "dist",
-]
-enable_incomplete_feature = ["InlineTypedDict"]
-check_untyped_defs = true
-disable_error_code = "method-assign"
-disallow_untyped_defs = true
-follow_untyped_imports = true
-no_implicit_optional = true
-python_version = "3.13"
-scripts_are_modules = true
-strict = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_unused_configs = true
 
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.

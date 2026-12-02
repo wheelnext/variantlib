@@ -22,7 +22,7 @@ class _ClassPropertyDescriptor(Generic[T, RT]):
 
 
 def classproperty(func: Callable[[T], RT]) -> _ClassPropertyDescriptor[T, RT]:
-    return _ClassPropertyDescriptor(func)  # type: ignore[arg-type]
+    return _ClassPropertyDescriptor(func)  # ty: ignore[invalid-argument-type]
 
 
 def aggregate_namespace_priorities(*lists: list[T] | None) -> list[T]:

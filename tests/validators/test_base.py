@@ -84,7 +84,7 @@ def test_validate_type_good(value: Any, expected: type) -> None:
             list[list[int]],
             list[Union[list[int], list[Union[int, str]]]],
         ),
-        ([[1], {2, 3}, [4, 5]], list[list[int]], list[Union[list[int], set]]),  # type: ignore[type-arg]
+        ([[1], {2, 3}, [4, 5]], list[list[int]], list[Union[list[int], set]]),
         ([1, 2, 3], list[list[int]], list[Union[list[int], int]]),
         (
             [[[1], [2, "3"], ["4", 5]]],

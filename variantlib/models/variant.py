@@ -92,7 +92,7 @@ class VariantFeature(BaseModel):
 
 
 @dataclass(frozen=True, order=True)
-class VariantProperty(VariantFeature):
+class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-order]
     value: VariantFeatureValue = field(
         metadata={
             "validator": lambda val: validate_and(

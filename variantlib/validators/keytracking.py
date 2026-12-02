@@ -13,6 +13,7 @@ from variantlib.validators.base import (
 
 if TYPE_CHECKING:
     import re
+    from collections.abc import Mapping
     from enum import Enum
 
 
@@ -21,7 +22,7 @@ class KeyTrackingValidator:
 
     class RequiredKey: ...
 
-    def __init__(self, top_key: str | None, top_data: dict[str, Any]) -> None:
+    def __init__(self, top_key: str | None, top_data: Mapping[str, Any]) -> None:
         self.keys = [top_key] if top_key else []
         self._data: list[Any] = [top_data]
         self._expected_keys: list[set[str]] = [set()]

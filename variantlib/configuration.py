@@ -118,16 +118,16 @@ class VariantConfiguration:
     @classproperty
     @check_initialized
     def namespace_priorities(self) -> list[VariantNamespace]:
-        return self._config.namespace_priorities  # type: ignore[union-attr]
+        return self._config.namespace_priorities  # ty: ignore[missing-union-attribute]
 
     @classproperty
     @check_initialized
     def feature_priorities(self) -> dict[VariantNamespace, list[VariantFeatureName]]:
-        return self._config.feature_priorities  # type: ignore[union-attr]
+        return self._config.feature_priorities  # ty: ignore[missing-union-attribute]
 
     @classproperty
     @check_initialized
     def property_priorities(
         self,
     ) -> dict[VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]]:
-        return self._config.property_priorities  # type: ignore[union-attr]
+        return self._config.property_priorities  # ty: ignore[missing-union-attribute]
