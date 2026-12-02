@@ -42,7 +42,7 @@ dev = [
     "prek>=0.5,<1.0",    # https://github.com/j178/prek
     # Linting
     "ruff>=0.17,<0.18",
-    "ty>=0.0.115,<0.1",
+    "ty>=1,<2",
 ]
 test = [
     "build>=1.2.0,<2",
