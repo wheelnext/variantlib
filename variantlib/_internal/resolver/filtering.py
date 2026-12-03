@@ -5,13 +5,13 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
+from variantlib._internal.validators.base import validate_type
 from variantlib.errors import ValidationError
 from variantlib.models.variant import (
     VariantDescription,
     VariantFeature,
     VariantProperty,
 )
-from variantlib.validators.base import validate_type
 
 if TYPE_CHECKING:
     from collections.abc import Generator

@@ -35,7 +35,7 @@ from variantlib.protocols import (
 )
 
 if TYPE_CHECKING:
-    from variantlib.validators.keytracking import KeyTrackingValidator
+    from variantlib._internal.validators.keytracking import KeyTrackingValidator
 
 __all__ = [
     "ProviderInfo",

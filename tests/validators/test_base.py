@@ -6,8 +6,8 @@ from typing import Any, Protocol, Union, runtime_checkable
 
 import pytest
 
+from variantlib._internal.validators.base import validate_type
 from variantlib.errors import ValidationError
-from variantlib.validators.base import validate_type
 
 # ruff: noqa: UP007
 

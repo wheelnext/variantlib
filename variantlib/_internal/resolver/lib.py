@@ -3,22 +3,22 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from variantlib.models.variant import (
-    VariantDescription,
-    VariantFeature,
-    VariantProperty,
-)
-from variantlib.resolver.filtering import (
+from variantlib._internal.resolver.filtering import (
     filter_unsupported_feature_values,
     filter_variants_by_features,
     filter_variants_by_namespaces,
     filter_variants_by_property,
 )
-from variantlib.resolver.sorting import (
+from variantlib._internal.resolver.sorting import (
     sort_variant_properties,
     sort_variants_descriptions,
 )
-from variantlib.validators.base import validate_type
+from variantlib._internal.validators.base import validate_type
+from variantlib.models.variant import (
+    VariantDescription,
+    VariantFeature,
+    VariantProperty,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator

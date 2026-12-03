@@ -8,7 +8,17 @@ import pathlib
 import warnings
 from typing import TYPE_CHECKING
 
-from variantlib.configuration import VariantConfiguration
+from variantlib._internal.configuration import VariantConfiguration
+from variantlib._internal.plugins.loader import PluginLoader
+from variantlib._internal.resolver.lib import (
+    filter_variants,
+    sort_and_filter_supported_variants,
+)
+from variantlib._internal.utils import (
+    aggregate_feature_priorities,
+    aggregate_namespace_priorities,
+    aggregate_property_priorities,
+)
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VALIDATION_VARIANT_LABEL_REGEX,
@@ -21,13 +31,6 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import VariantInfo
-from variantlib.plugins.loader import PluginLoader
-from variantlib.resolver.lib import filter_variants, sort_and_filter_supported_variants
-from variantlib.utils import (
-    aggregate_feature_priorities,
-    aggregate_namespace_priorities,
-    aggregate_property_priorities,
-)
 from variantlib.variant_dist_info import VariantDistInfo
 from variantlib.variants_json import VariantsJson
 

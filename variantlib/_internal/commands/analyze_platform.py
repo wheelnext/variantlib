@@ -5,7 +5,7 @@ import logging
 import sys
 
 from variantlib import __package_name__
-from variantlib.plugins.loader import EntryPointPluginLoader
+from variantlib._internal.plugins.loader import EntryPointPluginLoader
 
 logger = logging.getLogger(__name__)
 

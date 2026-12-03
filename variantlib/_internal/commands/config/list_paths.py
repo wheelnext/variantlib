@@ -6,7 +6,7 @@ import sys
 from datetime import datetime
 
 from variantlib import __package_name__
-from variantlib.configuration import get_configuration_files
+from variantlib._internal.configuration import get_configuration_files
 
 try:
     from tzlocal import get_localzone  # pyright: ignore[reportAssignmentType]

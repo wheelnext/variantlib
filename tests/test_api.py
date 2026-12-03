@@ -62,7 +62,7 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
 
-    from variantlib.plugins.loader import BasePluginLoader
+    from variantlib._internal.plugins.loader import BasePluginLoader
 
 
 def test_api_accessible() -> None:

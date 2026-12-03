@@ -8,11 +8,12 @@ from dataclasses import dataclass
 from functools import reduce
 from typing import TYPE_CHECKING, cast
 
+from variantlib._internal.validators.base import ValidationError, validate_type
+
 # The following imports are replaced with temporary paths by the plugin
 # loader. We are using the original imports here to facilitate static
 # checkers and easier debugging.
 from variantlib.protocols import PluginType, VariantFeatureConfigType
-from variantlib.validators.base import ValidationError, validate_type
 
 if TYPE_CHECKING:
     from collections.abc import Generator

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from variantlib.commands.main import main
+from variantlib._internal.commands.main import main
 
 if TYPE_CHECKING:
     import pytest

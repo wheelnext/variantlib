@@ -11,10 +11,12 @@ from typing import TYPE_CHECKING, TypeVar
 import platformdirs
 
 from variantlib import __package_name__
+from variantlib._internal.models.configuration import (
+    VariantConfiguration as ConfigurationModel,
+)
+from variantlib._internal.utils import classproperty
 from variantlib.constants import CONFIG_FILENAME
 from variantlib.errors import ConfigurationError
-from variantlib.models.configuration import VariantConfiguration as ConfigurationModel
-from variantlib.utils import classproperty
 
 if TYPE_CHECKING:
     from collections.abc import Callable

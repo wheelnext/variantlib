@@ -7,7 +7,7 @@ import logging
 
 import variantlib
 from variantlib import __package_name__
-from variantlib.commands.utils import get_registered_commands
+from variantlib._internal.commands.utils import get_registered_commands
 
 
 def main(args: list[str] | None = None) -> None:

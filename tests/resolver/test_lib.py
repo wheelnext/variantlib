@@ -8,19 +8,22 @@ import pytest
 from deepdiff import DeepDiff
 from deepdiff.operator import BaseOperator
 
+from variantlib._internal.resolver.filtering import (
+    filter_variants_by_features,
+    filter_variants_by_namespaces,
+    filter_variants_by_property,
+)
+from variantlib._internal.resolver.lib import (
+    filter_variants,
+    sort_and_filter_supported_variants,
+)
+from variantlib._internal.resolver.sorting import sort_variant_properties
 from variantlib.errors import ValidationError
 from variantlib.models.variant import (
     VariantDescription,
     VariantFeature,
     VariantProperty,
 )
-from variantlib.resolver.filtering import (
-    filter_variants_by_features,
-    filter_variants_by_namespaces,
-    filter_variants_by_property,
-)
-from variantlib.resolver.lib import filter_variants, sort_and_filter_supported_variants
-from variantlib.resolver.sorting import sort_variant_properties
 
 if TYPE_CHECKING:
     from typing import Any

@@ -9,6 +9,12 @@ from typing import TYPE_CHECKING
 import pytest
 from build.env import DefaultIsolatedEnv
 
+from variantlib._internal.plugins.loader import (
+    BasePluginLoader,
+    DictPluginLoader,
+    EntryPointPluginLoader,
+    PluginLoader,
+)
 from variantlib.constants import (
     PYPROJECT_TOML_TOP_KEY,
     VARIANT_INFO_DEFAULT_PRIO_KEY,
@@ -21,12 +27,6 @@ from variantlib.constants import (
 from variantlib.errors import PluginError, ValidationError
 from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.plugins.loader import (
-    BasePluginLoader,
-    DictPluginLoader,
-    EntryPointPluginLoader,
-    PluginLoader,
-)
 from variantlib.protocols import PluginType, VariantFeatureConfigType, VariantNamespace
 from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson

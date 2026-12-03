@@ -5,9 +5,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from zipfile import ZipFile
 
+from variantlib._internal.validators.base import validate_type
 from variantlib.models.provider import ProviderConfig
 from variantlib.models.variant import VariantDescription, VariantProperty
-from variantlib.validators.base import validate_type
 
 if TYPE_CHECKING:
     from collections.abc import Generator

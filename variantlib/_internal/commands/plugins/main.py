@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 
 from variantlib import __package_name__
-from variantlib.commands.utils import get_registered_commands
-from variantlib.plugins.loader import EntryPointPluginLoader
+from variantlib._internal.commands.utils import get_registered_commands
+from variantlib._internal.plugins.loader import EntryPointPluginLoader
 
 
 def main(args: list[str]) -> None:

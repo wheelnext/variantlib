@@ -9,7 +9,7 @@ import tomlkit
 import tomlkit.items
 
 from variantlib import __package_name__
-from variantlib.configuration import (
+from variantlib._internal.configuration import (
     ConfigEnvironments,
     VariantConfiguration,
     get_configuration_files,

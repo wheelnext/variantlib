@@ -3,13 +3,13 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
-from variantlib.errors import ValidationError
-from variantlib.validators.base import (
+from variantlib._internal.validators.base import (
     _validate_type,
     validate_list_matches_re,
     validate_list_min_len,
     validate_matches_re,
 )
+from variantlib.errors import ValidationError
 
 if TYPE_CHECKING:
     import re

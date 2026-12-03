@@ -6,6 +6,7 @@ import sys
 from collections import defaultdict
 from itertools import chain, groupby
 
+from variantlib._internal.validators.base import validate_type
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription, VariantProperty
 from variantlib.protocols import (
@@ -13,7 +14,6 @@ from variantlib.protocols import (
     VariantFeatureValue,
     VariantNamespace,
 )
-from variantlib.validators.base import validate_type
 
 logger = logging.getLogger(__name__)
 

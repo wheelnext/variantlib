@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from variantlib import __package_name__
 
 if TYPE_CHECKING:
-    from variantlib.plugins.loader import BasePluginLoader
+    from variantlib._internal.plugins.loader import BasePluginLoader
 
 logger = logging.getLogger(__name__)
 

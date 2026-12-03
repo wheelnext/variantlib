@@ -4,9 +4,9 @@ import tomllib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import PYPROJECT_TOML_TOP_KEY, VariantInfoJsonDict
 from variantlib.models.variant_info import VariantInfo
-from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from pathlib import Path

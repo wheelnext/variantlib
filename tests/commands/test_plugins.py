@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from inline_snapshot import snapshot
 
-from variantlib.commands.main import main
+from variantlib._internal.commands.main import main
 
 if TYPE_CHECKING:
     import pytest
