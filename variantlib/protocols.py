@@ -31,6 +31,14 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import Protocol, runtime_checkable
 
+__all__ = [
+    "PluginType",
+    "VariantFeatureConfigType",
+    "VariantFeatureName",
+    "VariantFeatureValue",
+    "VariantNamespace",
+]
+
 # Type aliases for readability
 VariantNamespace = str
 VariantFeatureName = str

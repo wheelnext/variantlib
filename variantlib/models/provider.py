@@ -27,6 +27,11 @@ from variantlib.validators.combining import validate_and
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+__all__ = [
+    "ProviderConfig",
+    "VariantFeatureConfig",
+]
+
 
 @dataclass(frozen=True)
 class VariantFeatureConfig(BaseModel):

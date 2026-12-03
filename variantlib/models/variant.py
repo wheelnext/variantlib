@@ -34,6 +34,12 @@ from variantlib.validators.combining import validate_and
 if TYPE_CHECKING:
     from typing import Self
 
+__all__ = [
+    "VariantDescription",
+    "VariantFeature",
+    "VariantProperty",
+    "VariantValidationResult",
+]
 
 VARIANT_HASH_LENGTH = 8
 

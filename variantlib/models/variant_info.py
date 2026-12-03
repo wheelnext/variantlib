@@ -37,6 +37,11 @@ from variantlib.protocols import (
 if TYPE_CHECKING:
     from variantlib.validators.keytracking import KeyTrackingValidator
 
+__all__ = [
+    "ProviderInfo",
+    "VariantInfo",
+]
+
 
 def plugin_api_from_requires(requires: list[str]) -> str:
     return Requirement(requires[0]).name.replace("-", "_")

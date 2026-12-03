@@ -27,6 +27,10 @@ if TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Self
 
+__all__ = [
+    "VariantsJson",
+]
+
 
 @dataclass(init=False)
 class VariantsJson(VariantInfo):

@@ -9,6 +9,10 @@ from variantlib.models.variant import VariantDescription
 from variantlib.models.variant_info import VariantInfo
 from variantlib.variants_json import VariantsJson
 
+__all__ = [
+    "VariantDistInfo",
+]
+
 
 @dataclass(init=False)
 class VariantDistInfo(VariantsJson):

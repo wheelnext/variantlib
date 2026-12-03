@@ -12,6 +12,10 @@ if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any, Self
 
+__all__ = [
+    "VariantPyProjectToml",
+]
+
 
 @dataclass(init=False)
 class VariantPyProjectToml(VariantInfo):
