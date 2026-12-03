@@ -15,7 +15,6 @@ from variantlib._internal.models.configuration import (
     VariantConfiguration as ConfigurationModel,
 )
 from variantlib._internal.utils import classproperty
-from variantlib.constants import CONFIG_FILENAME
 from variantlib.errors import ConfigurationError
 
 if TYPE_CHECKING:
@@ -30,6 +29,8 @@ if TYPE_CHECKING:
 
 
 logger = logging.getLogger(__name__)
+
+CONFIG_FILENAME = "variants.toml"
 
 
 class ConfigEnvironments(IntEnum):

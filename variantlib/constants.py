@@ -41,7 +41,6 @@ __all__ = [
 
 
 NULL_VARIANT_LABEL = "null"
-CONFIG_FILENAME = "variants.toml"
 VARIANT_DIST_INFO_FILENAME = "variant.json"
 
 # Common variant info keys (used in pyproject.toml and variants.json)

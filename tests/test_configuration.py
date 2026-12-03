@@ -12,6 +12,7 @@ import tomlkit
 
 from variantlib import __package_name__
 from variantlib._internal.configuration import (
+    CONFIG_FILENAME,
     ConfigEnvironments,
     VariantConfiguration,
     get_configuration_files,
@@ -19,7 +20,6 @@ from variantlib._internal.configuration import (
 from variantlib._internal.models.configuration import (
     VariantConfiguration as ConfigurationModel,
 )
-from variantlib.constants import CONFIG_FILENAME
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
