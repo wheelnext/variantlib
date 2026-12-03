@@ -15,11 +15,9 @@ from variantlib.constants import (
     VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
-from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant import (
     VariantDescription,
     VariantFeature,
-    VariantProperty,
     VariantValidationResult,
 )
 from variantlib.models.variant_info import VariantInfo
@@ -39,11 +37,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    "ProviderConfig",
-    "VariantDescription",
-    "VariantFeatureConfig",
-    "VariantProperty",
-    "VariantValidationResult",
     "check_variant_supported",
     "get_variant_environment_dict",
     "get_variant_label",

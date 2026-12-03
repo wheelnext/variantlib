@@ -15,8 +15,6 @@ from build.env import DefaultIsolatedEnv
 
 from variantlib import __package_name__
 from variantlib.api import (
-    VariantDescription,
-    VariantProperty,
     make_variant_dist_info,
     validate_variant,
 )
@@ -26,6 +24,10 @@ from variantlib.constants import (
     VARIANT_DIST_INFO_FILENAME,
 )
 from variantlib.errors import ValidationError
+from variantlib.models.variant import (
+    VariantDescription,
+    VariantProperty,
+)
 from variantlib.pyproject_toml import VariantPyProjectToml
 
 logger = logging.getLogger(__name__)

@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.utils import get_combinations
-from variantlib.api import VariantDescription, VariantProperty
 from variantlib.models.provider import ProviderConfig
+from variantlib.models.variant import VariantDescription, VariantProperty
 from variantlib.utils import (
     aggregate_feature_priorities,
     aggregate_namespace_priorities,
