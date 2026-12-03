@@ -3,8 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from packaging.requirements import Requirement
-
+from variantlib._internal.utils import plugin_api_from_requires
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VALIDATION_FEATURE_NAME_REGEX,
@@ -41,10 +40,6 @@ __all__ = [
     "ProviderInfo",
     "VariantInfo",
 ]
-
-
-def plugin_api_from_requires(requires: list[str]) -> str:
-    return Requirement(requires[0]).name.replace("-", "_")
 
 
 @dataclass

@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Generic, TypeVar
 
+from packaging.requirements import Requirement
+
 if TYPE_CHECKING:
     from collections.abc import Callable
+
 
 T = TypeVar("T")
 RT = TypeVar("RT")
@@ -90,3 +93,7 @@ def aggregate_property_priorities(
                         value for value in values if value not in ret_value
                     )
     return result
+
+
+def plugin_api_from_requires(requires: list[str]) -> str:
+    return Requirement(requires[0]).name.replace("-", "_")

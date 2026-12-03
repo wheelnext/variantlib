@@ -8,6 +8,7 @@ from tomlkit.toml_file import TOMLFile
 
 from variantlib import __package_name__
 from variantlib._internal.plugins.loader import EntryPointPluginLoader
+from variantlib._internal.utils import plugin_api_from_requires
 from variantlib.constants import (
     PYPROJECT_TOML_TOP_KEY,
     VARIANT_INFO_DEFAULT_PRIO_KEY,
@@ -16,7 +17,6 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_PLUGIN_API_KEY,
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
 )
-from variantlib.models.variant_info import plugin_api_from_requires
 
 
 def update_pyproject_toml(args: list[str]) -> None:
