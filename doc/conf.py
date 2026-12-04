@@ -20,10 +20,15 @@ author = "variantlib authors"
 
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.intersphinx",
 ]
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+
+intersphinx_mapping = {
+    "packaging": ("https://packaging.pypa.io/en/stable/", None),
+}
 
 
 # -- Options for HTML output -------------------------------------------------
