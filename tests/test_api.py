@@ -97,9 +97,13 @@ def test_get_variants_by_priority_roundtrip(
         "second_namespace": "tests.mocked_plugins:MockedPluginB",
     }
 
-    # The null-variant is always the last one and implicitly added
+    # The null-variant is always the last one
     combinations: list[VariantDescription] = [
-        *list(get_combinations(configs, namespace_priorities)),
+        *list(
+            get_combinations(
+                configs, namespace_priorities, add_null_variant=explicit_null
+            )
+        ),
     ]
 
     variants_json = {
@@ -188,7 +192,9 @@ def test_get_variants_by_priority_roundtrip_fuzz(
     namespace_priorities = list({provider_cfg.namespace for provider_cfg in configs})
 
     def get_or_skip_combinations() -> Generator[VariantDescription]:
-        for i, x in enumerate(get_combinations(configs, namespace_priorities)):
+        for i, x in enumerate(
+            get_combinations(configs, namespace_priorities, add_null_variant=False)
+        ):
             assume(i < 65536)
             yield x
 
@@ -851,7 +857,6 @@ def test_builtin_provider(provider: str, function: str) -> None:
                     label="test",
                     properties=[VariantProperty("static", "feature", "value")],
                 ),
-                VariantDescription(),
             ]
         elif function == "validate_variant":
             assert validate_variant(

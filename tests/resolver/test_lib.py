@@ -192,6 +192,9 @@ def vdescs(vprops: list[VariantProperty]) -> list[VariantDescription]:
         VariantDescription([vprop4], label="aq"),
         VariantDescription([vprop5], label="ar"),
         VariantDescription([vprop6], label="as"),
+
+        # the null variant
+        VariantDescription(),
     ]
     # fmt: on
 
@@ -205,58 +208,43 @@ def test_filter_variants_only_one_prop_allowed(
     assert len(vprops) == 6
     _, _, _, vprop4, _, _ = vprops
 
-    # Shuffling the list
-    inputs_vdescs = shuffle_vdescs(vdescs=vdescs)
-
-    assert (
-        list(
-            filter_variants(
-                vdescs=inputs_vdescs,
-                allowed_properties=[],
-            )
+    assert list(
+        filter_variants(
+            vdescs=vdescs,
+            allowed_properties=[],
         )
-        == []
-    )
+    ) == [VariantDescription([])]
 
     assert list(
         filter_variants(
-            vdescs=inputs_vdescs,
+            vdescs=vdescs,
             allowed_properties=[vprop4],
         )
-    ) == [VariantDescription([vprop4], label="aq")]
+    ) == [VariantDescription([vprop4], label="aq"), VariantDescription([])]
 
-    assert (
-        list(
-            filter_variants(
-                vdescs=inputs_vdescs,
-                allowed_properties=[vprop4],
-                forbidden_namespaces=[vprop4.namespace],
-            )
+    assert list(
+        filter_variants(
+            vdescs=vdescs,
+            allowed_properties=[vprop4],
+            forbidden_namespaces=[vprop4.namespace],
         )
-        == []
-    )
+    ) == [VariantDescription([])]
 
-    assert (
-        list(
-            filter_variants(
-                vdescs=inputs_vdescs,
-                allowed_properties=[vprop4],
-                forbidden_features=[vprop4.feature_object],
-            )
+    assert list(
+        filter_variants(
+            vdescs=vdescs,
+            allowed_properties=[vprop4],
+            forbidden_features=[vprop4.feature_object],
         )
-        == []
-    )
+    ) == [VariantDescription([])]
 
-    assert (
-        list(
-            filter_variants(
-                vdescs=inputs_vdescs,
-                allowed_properties=[vprop4],
-                forbidden_properties=[vprop4],
-            )
+    assert list(
+        filter_variants(
+            vdescs=vdescs,
+            allowed_properties=[vprop4],
+            forbidden_properties=[vprop4],
         )
-        == []
-    )
+    ) == [VariantDescription([])]
 
 
 def test_filter_variants_forbidden_feature_allowed_prop(
@@ -265,16 +253,13 @@ def test_filter_variants_forbidden_feature_allowed_prop(
     assert len(vprops) == 6
     _, vprop2, _, vprop4, _, _ = vprops
 
-    # Shuffling the list
-    inputs_vdescs = shuffle_vdescs(vdescs=vdescs)
-
     assert list(
         filter_variants(
-            vdescs=inputs_vdescs,
+            vdescs=vdescs,
             allowed_properties=[vprop4],
             forbidden_features=[vprop2.feature_object],
         )
-    ) == [VariantDescription([vprop4], label="aq")]
+    ) == [VariantDescription([vprop4], label="aq"), VariantDescription([])]
 
 
 def test_filter_variants_forbidden_namespace_allowed_prop(
@@ -283,24 +268,21 @@ def test_filter_variants_forbidden_namespace_allowed_prop(
     assert len(vprops) == 6
     vprop1, _, _, vprop4, _, _ = vprops
 
-    # Shuffling the list
-    inputs_vdescs = shuffle_vdescs(vdescs=vdescs)
-
     assert list(
         filter_variants(
-            vdescs=inputs_vdescs,
+            vdescs=vdescs,
             allowed_properties=[vprop4],
             forbidden_namespaces=["NotExisting"],
         )
-    ) == [VariantDescription([vprop4], label="aq")]
+    ) == [VariantDescription([vprop4], label="aq"), VariantDescription([])]
 
     assert list(
         filter_variants(
-            vdescs=inputs_vdescs,
+            vdescs=vdescs,
             allowed_properties=[vprop4],
             forbidden_namespaces=[vprop1.namespace],
         )
-    ) == [VariantDescription([vprop4], label="aq")]
+    ) == [VariantDescription([vprop4], label="aq"), VariantDescription([])]
 
 
 def test_filter_variants_remove_namespaces(

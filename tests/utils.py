@@ -14,7 +14,9 @@ if TYPE_CHECKING:
 
 
 def get_combinations(
-    provider_cfgs: list[ProviderConfig], namespace_priorities: list[str]
+    provider_cfgs: list[ProviderConfig],
+    namespace_priorities: list[str],
+    add_null_variant: bool,
 ) -> Generator[VariantDescription]:
     """Generate all possible combinations of `VariantProperty` given a list of
     `ProviderConfig`.
@@ -54,7 +56,8 @@ def get_combinations(
             yield VariantDescription(properties, label=f"{start}_{j}")
 
     # Finish by the null variant
-    yield VariantDescription()
+    if add_null_variant:
+        yield VariantDescription()
 
 
 def assert_zips_equal(
