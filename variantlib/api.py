@@ -150,8 +150,7 @@ def validate_variant(
                                    plugins. If not specified, ``sys.executable`` will be
                                    used.
     :return: A :class:`variantlib.models.variant.VariantValidationResult` encompassing
-             the validation result. It can be converted to a boolean or inspected for
-             detailed results.
+             the validation result.
     """
 
     venv_python_executable = (
