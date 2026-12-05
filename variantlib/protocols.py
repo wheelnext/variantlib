@@ -8,22 +8,11 @@
 """
 Protocols for the plugin API
 
-This file provides a number of protocols outlining the design of the plugin API.
-The classes serve a dual purpose: they are meant to help plugin authors
-visualize the plugin API, and they can also serve as abstract base classes
-for an actual plugin implementation. This module is intended to be fully
-self-contained and standalone, and it can be easily vendored into a plugin.
-
-The central class is PluginType, which defined the API provided by the plugin.
-The actual API can be implemented as regular methods on a class (optionally
-subclassing PluginType), class methods, static methods or top-level functions
-in a module.
-
-The methods declared as abstract here must be defined by the plugin.
-The remaining methods are optional. If they are not defined, the caller
-assumes a default value equivalent to the implementation provided in the class.
-This means that plugins do not need to define them even if they do not subclass
-the protocol classes.
+This file provides a number of protocols outlining the design of the plugin API. The
+classes serve a dual purpose: they are meant to help plugin authors visualize the plugin
+API, and they can also serve as abstract base classes for an actual plugin
+implementation. This module is intended to be fully self-contained and standalone, and
+it can be easily vendored into a plugin.
 """
 
 from __future__ import annotations
@@ -47,58 +36,86 @@ VariantFeatureValue = str
 
 @runtime_checkable
 class VariantFeatureConfigType(Protocol):
-    """A protocol for VariantFeature configs"""
+    """
+    The protocol for variant features and their values.
+
+    An object providing these three attributes or properties must be used as a return
+    value :meth:`PluginType.get_all_configs()` and
+    :meth:`PluginType.get_supported_configs()` methods.
+    """
 
     @property
     @abstractmethod
     def name(self) -> VariantFeatureName:
-        """feature name"""
+        """Name of the feature"""
         raise NotImplementedError
 
     @property
     @abstractmethod
     def multi_value(self) -> bool:
-        """Does this property allow multiple values per variant?"""
+        """
+        Does this property allow multiple values per variant?
+
+        When ``True``, the feature is allowed to have multiple corresponding values
+        within a single entry in the variants dictionary. If it is ``False``, then it is
+        an error to specify multiple values for the feature.
+        """
         raise NotImplementedError
 
     @property
     @abstractmethod
     def values(self) -> list[VariantFeatureValue]:
-        """Ordered list of values, most preferred first"""
+        """
+        The (possibly ordered) list of values.
+
+        When returned by :meth:`PluginType.get_supported_configs()`, the values must be
+        ordered from the most preferred to the least preferred. When returned by
+        :meth:`PluginType.get_all_configs()`, the order is insignificant.
+        """
         raise NotImplementedError
 
 
 @runtime_checkable
 class PluginType(Protocol):
-    """A protocol for plugin classes"""
+    """
+    The protocol for plugin API.
 
-    # Note: properties are used here for docstring purposes, these must
-    # be actually implemented as attributes.
+    The class describing the protocol used by plugins. The actual API can be implemented
+    as class or static methods (optionally subclassing this class) or top-level
+    functions in a module.
+    """
 
-    @property
-    def all_properties_compatible(self) -> bool:
-        """
-        Is this plugin valid for use with `build-requires`?
-
-        If this is True, then `get_supported_configs()` must always
-        return the same values, irrespective of the platform used.
-        This permits the plugin to be used via `build-requires`,
-        where the supported properties are recorded at build time.
-
-        If the value of `get_supported_configs()` may change in any way
-        depending on the platform used, then it must be False
-        (the default).
-        """
-        return False
+    #: Is this plugin valid for use with ``build-requires``?
+    #:
+    #: If ``True``, then :meth:`get_supported_configs()` must always return the same
+    #: values, irrespective of the platform used. This permits the plugin to be used via
+    #: ``build-requires``, where the supported properties are recorded at build time.
+    #:
+    #: If the value of :meth:`get_supported_configs()` may change in any way depending
+    #: on the platform used, then it must be ``False``.
+    #:
+    #: :optional: If not defined, ``False`` is assumed.
+    all_properties_compatible: bool = False
 
     @classmethod
     @abstractmethod
     def get_all_configs(cls) -> list[VariantFeatureConfigType]:
-        """Get all valid configs for the plugin"""
+        """
+        Get all valid configs for the plugin.
+
+        :return: A list of all valid variant features and their values.
+        :required: All plugins must define this function.
+        """
         raise NotImplementedError
 
     @classmethod
     @abstractmethod
     def get_supported_configs(cls) -> list[VariantFeatureConfigType]:
-        """Get supported configs for the current system"""
+        """
+        Get supported configs for the current system.
+
+        :return: A list of variant features that feature at least one value that is
+                 compatible with the system, along with the compatible values.
+        :required: All plugins must define this function.
+        """
         raise NotImplementedError
