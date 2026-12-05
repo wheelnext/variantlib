@@ -944,3 +944,14 @@ def test_make_variant_dist_info_expand_aot_plugin_properties_when_not_used() -> 
         )
         == expected
     )
+
+
+def test_make_variant_dist_info_aot_plugin_disabled() -> None:
+    with pytest.raises(
+        ValidationError, match=r"Providers for namespaces {'ns2'} use `build-requires`"
+    ):
+        make_variant_dist_info(
+            VariantDescription([]),
+            variant_info=VariantPyProjectToml(PYPROJECT_TOML),
+            expand_aot_plugin_properties=False,
+        )

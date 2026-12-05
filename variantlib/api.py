@@ -224,7 +224,9 @@ def make_variant_dist_info(
                          provider information, and to load build-time plugins.
     :param expand_aot_plugin_properties: Enables querying build-time plugins, and
                                          replacing their declarations with static
-                                         properties.
+                                         properties. If ``False``,
+                                         :class:`variantlib.errors.ValidationError` will
+                                         be thrown if ``build-requires`` are used.
     :param variant_label: Overrides the variant label. Deprecated; set the label in
                           ``vdesc`` instead.
     :param venv_python_executable: Path to the Python executable used to load provider
@@ -247,52 +249,55 @@ def make_variant_dist_info(
         )
     variant_json.variant_label = get_variant_label(vdesc, variant_label)
 
-    if expand_aot_plugin_properties:
-        build_namespaces = {
-            ns
-            for ns, provider_info in variant_info.providers.items()
-            if provider_info.build_requires
-        }
-        if build_namespaces:
-            venv_python_executable = (
-                venv_python_executable
-                if venv_python_executable is None
-                else pathlib.Path(venv_python_executable)
+    build_namespaces = {
+        ns
+        for ns, provider_info in variant_info.providers.items()
+        if provider_info.build_requires
+    }
+    if build_namespaces:
+        if not expand_aot_plugin_properties:
+            raise ValidationError(
+                f"Providers for namespaces {build_namespaces} use `build-requires`, "
+                "but called with expand_aot_plugin_properties=False. The resulting "
+                "variant metadata would be invalid."
             )
+        venv_python_executable = (
+            venv_python_executable
+            if venv_python_executable is None
+            else pathlib.Path(venv_python_executable)
+        )
 
-            with PluginLoader(
-                variant_info=variant_info,
-                venv_python_executable=venv_python_executable,
-                enable_optional_plugins=True,
-                filter_plugins=list(build_namespaces),
-                include_aot_plugins=True,
-            ) as plugin_loader:
-                configs = plugin_loader.get_supported_configs(
-                    require_fixed=True
-                ).values()
+        with PluginLoader(
+            variant_info=variant_info,
+            venv_python_executable=venv_python_executable,
+            enable_optional_plugins=True,
+            filter_plugins=list(build_namespaces),
+            include_aot_plugins=True,
+        ) as plugin_loader:
+            configs = plugin_loader.get_supported_configs(require_fixed=True).values()
 
-            for config in configs:
-                if config.namespace not in build_namespaces:
-                    continue
-                assert variant_json.providers[config.namespace].build_requires
-                variant_json.providers[config.namespace].build_requires = []
-                variant_json.providers[config.namespace].plugin_api = None
-                variant_json.providers[config.namespace].static_properties = {}
-                for vfeat in config.configs:
-                    if vfeat.multi_value:
-                        raise ValidationError(
-                            f"Feature '{config.namespace} :: {vfeat.name}' is "
-                            "multi-value, which is invalid for ahead-of-time plugins"
-                        )
-                    variant_json.providers[config.namespace].static_properties[
-                        vfeat.name
-                    ] = vfeat.values
+        for config in configs:
+            if config.namespace not in build_namespaces:
+                continue
+            assert variant_json.providers[config.namespace].build_requires
+            variant_json.providers[config.namespace].build_requires = []
+            variant_json.providers[config.namespace].plugin_api = None
+            variant_json.providers[config.namespace].static_properties = {}
+            for vfeat in config.configs:
+                if vfeat.multi_value:
+                    raise ValidationError(
+                        f"Feature '{config.namespace} :: {vfeat.name}' is "
+                        "multi-value, which is invalid for ahead-of-time plugins"
+                    )
+                variant_json.providers[config.namespace].static_properties[
+                    vfeat.name
+                ] = vfeat.values
 
-                # set feature-order only if at least 2 features defined
-                if len(config.configs) > 1:
-                    variant_json.providers[config.namespace].feature_order = [
-                        vfeat.name for vfeat in config.configs
-                    ]
+            # set feature-order only if at least 2 features defined
+            if len(config.configs) > 1:
+                variant_json.providers[config.namespace].feature_order = [
+                    vfeat.name for vfeat in config.configs
+                ]
 
         # Validate that we did not end up using an unsupported property.
         # This could happen in two cases:
