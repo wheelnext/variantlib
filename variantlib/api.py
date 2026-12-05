@@ -205,8 +205,7 @@ def validate_variant(
 
 def make_variant_dist_info(
     vdesc: VariantDescription,
-    # TODO: should we remove the None default?
-    variant_info: VariantInfo | None = None,
+    variant_info: VariantInfo,
     variant_label: str | None = None,
     # TODO: make it always True? Or raise when False and build-requires is found?
     expand_aot_plugin_properties: bool = True,
@@ -220,17 +219,9 @@ def make_variant_dist_info(
     ``vdesc``, optionally querying build-time providers to obtain the missing compatible
     property lists.
 
-    variant_label specifies the variant label to use. If not specified,
-    the default of variant hash is used. Deprecated: set vdesc.label instead.
-
-    If expand_aot_plugin_properties is True, then default-priorities
-    for ahead-of-time plugins will be filled with the current list
-    of supported properties.
-
     :param vdesc: The description for the variant being built.
     :param variant_info: Variant metadata to copy. Used to fill namespace priorities and
-                         provider information, and to load build-time plugins.  If not
-                         specified, empty metadata is used.
+                         provider information, and to load build-time plugins.
     :param expand_aot_plugin_properties: Enables querying build-time plugins, and
                                          replacing their declarations with static
                                          properties.

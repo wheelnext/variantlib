@@ -432,7 +432,7 @@ def test_make_variant_dist_info(
                 ),
                 variant_info=VariantPyProjectToml(pyproject_toml)
                 if pyproject_toml is not None
-                else None,
+                else VariantInfo(),
                 variant_label=label,
                 expand_aot_plugin_properties=False,
             )
@@ -571,7 +571,9 @@ def test_make_variant_dist_info_invalid_label():
         ValidationError,
         match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
     ):
-        make_variant_dist_info(VariantDescription([]), variant_label="foo")
+        make_variant_dist_info(
+            VariantDescription([]), VariantInfo(), variant_label="foo"
+        )
     with pytest.raises(
         ValidationError,
         match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
@@ -580,6 +582,7 @@ def test_make_variant_dist_info_invalid_label():
             VariantDescription(
                 [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
             ),
+            VariantInfo(),
             variant_label=NULL_VARIANT_LABEL,
         )
     with pytest.raises(
@@ -588,6 +591,7 @@ def test_make_variant_dist_info_invalid_label():
     ):
         make_variant_dist_info(
             VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantInfo(),
             variant_label="foo/bar",
         )
 
