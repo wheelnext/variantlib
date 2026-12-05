@@ -3,29 +3,34 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from variantlib.constants import (
-    VALIDATION_FEATURE_NAME_REGEX,
-    VALIDATION_NAMESPACE_REGEX,
-    VALIDATION_VALUE_REGEX,
-)
-from variantlib.models.base import BaseModel
-from variantlib.models.variant import VariantProperty
-from variantlib.protocols import (
-    VariantFeatureName,
-    VariantFeatureValue,
-    VariantNamespace,
-)
-from variantlib.validators.base import (
+from variantlib._internal.models.base import BaseModel
+from variantlib._internal.validators.base import (
     validate_list_all_unique,
     validate_list_matches_re,
     validate_list_min_len,
     validate_matches_re,
     validate_type,
 )
-from variantlib.validators.combining import validate_and
+from variantlib._internal.validators.combining import validate_and
+from variantlib.constants import (
+    VALIDATION_FEATURE_NAME_REGEX,
+    VALIDATION_NAMESPACE_REGEX,
+    VALIDATION_VALUE_REGEX,
+)
+from variantlib.models.variant import VariantProperty
+from variantlib.protocols import (
+    VariantFeatureName,
+    VariantFeatureValue,
+    VariantNamespace,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+
+__all__ = [
+    "ProviderConfig",
+    "VariantFeatureConfig",
+]
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.utils import assert_zips_equal
-from variantlib.commands.main import main
+from variantlib._internal.commands.main import main
 from variantlib.constants import NULL_VARIANT_LABEL
 
 if TYPE_CHECKING:

@@ -5,18 +5,18 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from variantlib.errors import ValidationError
-from variantlib.models.variant import (
-    VariantDescription,
-    VariantFeature,
-    VariantProperty,
-)
-from variantlib.resolver.sorting import (
+from variantlib._internal.resolver.sorting import (
     get_feature_priorities,
     get_namespace_priorities,
     get_property_priorities,
     sort_variant_properties,
     sort_variants_descriptions,
+)
+from variantlib.errors import ValidationError
+from variantlib.models.variant import (
+    VariantDescription,
+    VariantFeature,
+    VariantProperty,
 )
 
 if TYPE_CHECKING:

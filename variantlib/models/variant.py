@@ -7,6 +7,13 @@ from dataclasses import asdict, dataclass, field
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from variantlib._internal.models.base import BaseModel
+from variantlib._internal.validators.base import (
+    validate_list_all_unique,
+    validate_matches_re,
+    validate_type,
+)
+from variantlib._internal.validators.combining import validate_and
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VALIDATION_FEATURE_NAME_REGEX,
@@ -18,22 +25,21 @@ from variantlib.constants import (
     VariantInfoJsonDict,
 )
 from variantlib.errors import ValidationError
-from variantlib.models.base import BaseModel
 from variantlib.protocols import (
     VariantFeatureName,
     VariantFeatureValue,
     VariantNamespace,
 )
-from variantlib.validators.base import (
-    validate_list_all_unique,
-    validate_matches_re,
-    validate_type,
-)
-from variantlib.validators.combining import validate_and
 
 if TYPE_CHECKING:
     from typing import Self
 
+__all__ = [
+    "VariantDescription",
+    "VariantFeature",
+    "VariantProperty",
+    "VariantValidationResult",
+]
 
 VARIANT_HASH_LENGTH = 8
 

@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import (
     VARIANT_INFO_DEFAULT_PRIO_KEY,
     VARIANT_INFO_NAMESPACE_KEY,
@@ -21,11 +22,14 @@ from variantlib.constants import (
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Self
+
+__all__ = [
+    "VariantsJson",
+]
 
 
 @dataclass(init=False)

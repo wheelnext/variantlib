@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from variantlib.commands.main import main
-from variantlib.configuration import get_configuration_files
+from variantlib._internal.commands.main import main
+from variantlib._internal.configuration import get_configuration_files
 
 
 @pytest.fixture

@@ -4,17 +4,17 @@ from collections import deque
 
 import pytest
 
+from variantlib._internal.resolver.filtering import (
+    filter_unsupported_feature_values,
+    filter_variants_by_features,
+    filter_variants_by_namespaces,
+    filter_variants_by_property,
+)
 from variantlib.errors import ValidationError
 from variantlib.models.variant import (
     VariantDescription,
     VariantFeature,
     VariantProperty,
-)
-from variantlib.resolver.filtering import (
-    filter_unsupported_feature_values,
-    filter_variants_by_features,
-    filter_variants_by_namespaces,
-    filter_variants_by_property,
 )
 
 
