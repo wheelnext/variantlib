@@ -56,6 +56,8 @@ class VariantDistInfo(VariantsJson):
         :param expected_label: Validate that the metadata specifies a variant with the
                                given label. This can be used to verify that the metadata
                                is consistent with the filename.
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid,
+                   does not specify exactly one variant or the label does not match.
         """
 
         if isinstance(dist_info_file, VariantInfo):
@@ -78,6 +80,8 @@ class VariantDistInfo(VariantsJson):
 
     @property
     def variant_label(self) -> str:
+        """The label for the wheel variant"""
+
         assert len(self.variants) == 1
         return next(iter(self.variants.keys()))
 
@@ -90,6 +94,8 @@ class VariantDistInfo(VariantsJson):
 
     @property
     def variant_desc(self) -> VariantDescription:
+        """The description (properties) for the wheel variant"""
+
         assert len(self.variants) == 1
         return next(iter(self.variants.values()))
 

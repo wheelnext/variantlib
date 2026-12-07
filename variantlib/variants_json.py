@@ -67,6 +67,8 @@ class VariantsJson(VariantInfo):
           :class:`variantlib.pyproject_toml.VariantPyProjectToml` or another object
           implementing the :class:`variantlib.models.variant_info.VariantInfo` protocol.
           In this case, the metadata is copied to the new object.
+
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
 
         if isinstance(variants_json, VariantInfo):
@@ -136,7 +138,16 @@ class VariantsJson(VariantInfo):
         return json.dumps(data, indent=4, sort_keys=True)
 
     def merge(self, variant_dist_info: Self) -> None:
-        """Merge info from another wheel (VariantsJson instance)"""
+        """
+        Merge the variant metadata from another variant wheel.
+
+        Combine the metadata from ``variant_dist_info`` into this object, following the
+        algorithm specified in :pep:`850`.
+
+        :param variant_dist_info: Variant metadata to merge.
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is
+                   inconsistent (and therefore cannot be merged).
+        """
 
         # Merge the variant properties
         for label, properties in variant_dist_info.variants.items():

@@ -51,6 +51,9 @@ class VariantPyProjectToml(VariantInfo):
           :class:`VariantPyProjectToml` or another object implementing the
           :class:`variantlib.models.variant_info.VariantInfo` protocol.  In this case,
           the metadata is copied to the new object.
+
+        :param toml_data:
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
 
         if isinstance(toml_data, VariantInfo):
@@ -62,6 +65,12 @@ class VariantPyProjectToml(VariantInfo):
 
     @classmethod
     def from_path(cls, path: Path) -> Self:
+        """
+        Instantiate from a path.
+
+        The specified file will be open and deserialized as TOML.
+        """
+
         with path.open("rb") as f:
             return cls(tomllib.load(f))
 
