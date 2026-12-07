@@ -1,3 +1,13 @@
+"""
+Variant metadata models
+=======================
+
+.. autoclass:: VariantInfo
+   :members:
+.. autoclass:: ProviderInfo
+   :members:
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -44,14 +54,37 @@ __all__ = [
 
 @dataclass
 class ProviderInfo:
+    """
+    A class encapsulating individual provider information.
+
+    As defined in :pep:`850` and :pep:`xxx`, the following four attributes are mutually
+    exclusive (i.e. all but one should be at the default ``None`` or empty value):
+
+    1. :attr:`static_properties` if static variant compatibility data is used.
+    2. :attr:`requires` when a provider plugin is used at install time.
+    3. :attr:`build_requires` when a provider plugin is used at build time.
+    4. :attr:`builtin` when a built-in provider is used.
+    """
+
+    #: The API endpoint for the plugin, if explicitly specified in the metadata.
+    #: Use :meth:`object_reference()` for the effective value.
     plugin_api: str | None = None
+    #: Whether the plugin is optional. If ``True``, the provider is disabled by default
+    #: and needs to be enabled explicitly.
     optional: bool = False
+    # ; List of dependency specifiers for the provider plugin, if the plugin should be
+    #: queried at install time.
     requires: list[str] = field(default_factory=list)
+    #: The dictionary of static variant compatibility data.
     static_properties: dict[VariantFeatureName, list[VariantFeatureValue]] = field(
         default_factory=dict
     )
+    #: Order of compatible features in :attr:`static_properties`.
     feature_order: list[VariantFeatureName] = field(default_factory=list)
+    # ; List of dependency specifiers for the provider plugin, if the plugin should be
+    #: queried at build time.
     build_requires: list[str] = field(default_factory=list)
+    #: The identifier of a built-in provider, if it is one. Otherwise ``None``.
     builtin: str | None = None
 
     def __post_init__(self) -> None:
@@ -74,7 +107,13 @@ class ProviderInfo:
 
     @property
     def object_reference(self) -> str:
-        """Get effective object reference from plugin-api or requires"""
+        """
+        Get effective object reference for the provider plugin.
+
+        Returns :attr:`plugin_api` if specified, or infers the default from
+        :attr:`requires` or :attr:`build_requires`. It is invalid to query this property
+        if neither is set.
+        """
         requires = self.requires or self.build_requires
         assert requires
         if self.plugin_api is not None:
@@ -84,13 +123,33 @@ class ProviderInfo:
 
 @dataclass
 class VariantInfo:
-    #: test
+    """
+    A class encapsulating variant metadata.
+
+    A model for variant metadata. It should not be used directly, but rather via one of
+    the following classes:
+
+    - :class:`variantlib.pyproject_toml.VariantPyProjectToml`,
+    - :class:`variantlib.variant_dist_info.VariantDistInfo`
+    - :class:`variantlib.variants_json.VariantsJson`
+    """
+
+    #: All variant namespaces used in variant wheels for a given package version,
+    #: ordered in decreasing priority.
     namespace_priorities: list[VariantNamespace] = field(default_factory=list)
+    #: Mapping from namespaces to the their provider information.
     providers: dict[VariantNamespace, ProviderInfo] = field(default_factory=dict)
+    #: Mapping from variant labels to variant properties.
     variants: dict[str, VariantDescription] = field(default_factory=dict)
 
     def copy_as_kwargs(self) -> dict[str, Any]:
-        """Return a "kwargs" dict suitable for instantiating a copy of itself"""
+        """
+        Return a copy of the variant metadata as a dictionary.
+
+        :return: A dictionary mapping attribute names to deep copies of values.
+
+        >>> new_metadata = VariantInfo(**old_metadata.copy_as_kwargs())
+        """
 
         return {
             "namespace_priorities": list(self.namespace_priorities),
@@ -117,10 +176,14 @@ class VariantInfo:
         include_aot_plugins: bool = True,
     ) -> set[str]:
         """
-        Get list of requirements for providers in variant info
+        Get the list of requirements for provider plugins.
 
-        If `namespaces` is not None, only requirements for given namespaces
-        will be returned. Otherwise, all requirements will be returned.
+        :param namespaces: Return providers for the specified namespaces only. If not
+                           specified, all namespaces are used.
+        :param include_aot_plugins: Whether to include providers specified via
+                                    ``build-requires``.
+        :return: A set of dependency specifiers to install all required provider
+                 plugins.
         """
 
         if namespaces is None:
@@ -138,10 +201,14 @@ class VariantInfo:
 
     def get_variant_desc(self, label: str) -> VariantDescription | None:
         """
-        Get variant description for given label, or None if not defined
+        Get variant description for given label, or None if not defined.
 
-        Return the variant description for specified label,
-        special-casing the null variant, or None if no such label.
+        Obtains the variant properties from the variant metadata, or the implicit
+        default for the ``null`` label.
+
+        :param label: The label to query.
+        :return: The description with properties for the given label, or ``None`` if no
+                 such label is defined.
         """
 
         if label == NULL_VARIANT_LABEL:
