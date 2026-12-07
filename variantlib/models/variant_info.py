@@ -113,6 +113,8 @@ class ProviderInfo:
         Returns :attr:`plugin_api` if specified, or infers the default from
         :attr:`requires` or :attr:`build_requires`. It is invalid to query this property
         if neither is set.
+
+        :return: The object reference for provider plugin endpoint.
         """
         requires = self.requires or self.build_requires
         assert requires
