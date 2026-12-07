@@ -7,6 +7,7 @@
 
 """
 Protocols for the plugin API
+============================
 
 This file provides a number of protocols outlining the design of the plugin API. The
 classes serve a dual purpose: they are meant to help plugin authors visualize the plugin

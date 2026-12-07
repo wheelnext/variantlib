@@ -6,10 +6,10 @@ Reference
    :caption: Contents:
 
    api
+   variants_json
+   variant_dist_info
+   pyproject_toml
    constants
    errors
    models/index
    protocols
-   pyproject_toml
-   variant_dist_info
-   variants_json

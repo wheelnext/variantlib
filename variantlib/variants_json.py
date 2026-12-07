@@ -1,3 +1,12 @@
+"""
+JSON variant metadata support
+=============================
+
+.. autoclass:: VariantsJson
+   :members:
+   :inherited-members:
+"""
+
 from __future__ import annotations
 
 import json
@@ -34,8 +43,31 @@ __all__ = [
 
 @dataclass(init=False)
 class VariantsJson(VariantInfo):
+    """
+    Processed JSON variant metadata file.
+
+    This class encompasses the contents of a JSON variant metadata file, such as the
+    index-level metadata file (``*-variants.json``). For wheel-level variant metadata
+    file, ``*.dist-info/variant.json``, the
+    :class:`variantlib.variant_dist_info.VariantDistInfo` should be used instead.
+
+    This class implements the :class:`variantlib.models.variant_info.VariantInfo`
+    protocol.
+    """
+
     def __init__(self, variants_json: VariantsJsonDict | VariantInfo) -> None:
-        """Init from pre-read ``variants.json`` data or another class"""
+        """
+        Instantiate from the deserialized JSON metadata or a compatible instance.
+
+        The ``variants_json`` argument can be either:
+
+        - a dictionary of wheel variant metadata, for example obtained via
+          ``json.load()``. In this case, the metadata is processed and validated.
+        - an existing instance of :class:`VariantsJson`,
+          :class:`variantlib.pyproject_toml.VariantPyProjectToml` or another object
+          implementing the :class:`variantlib.models.variant_info.VariantInfo` protocol.
+          In this case, the metadata is copied to the new object.
+        """
 
         if isinstance(variants_json, VariantInfo):
             # Convert from another related class.

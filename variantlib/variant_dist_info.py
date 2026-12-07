@@ -1,3 +1,12 @@
+"""
+``variant.json`` dist-info support
+==================================
+
+.. autoclass:: VariantDistInfo
+   :members:
+   :inherited-members:
+"""
+
 from __future__ import annotations
 
 import json
@@ -16,12 +25,38 @@ __all__ = [
 
 @dataclass(init=False)
 class VariantDistInfo(VariantsJson):
+    """
+    Processed ``*.dist-info/variant.json`` metadata file.
+
+    This class is a specialization of :class:`variantlib.variants_json.VariantsJson` for
+    ``*.dist-info/variant.json`` file. It requires that the JSON metadata specifies only
+    a single variant, and adds convenient accessors to that variant information.
+
+    This class implements the :class:`variantlib.models.variant_info.VariantInfo`
+    protocol.
+    """
+
     def __init__(
         self,
         dist_info_file: bytes | str | VariantInfo,
         expected_label: str | None = None,
     ) -> None:
-        """Init from pre-read dist-info file"""
+        """
+        Instantiate from the pre-read ``variant.json`` or a compatible instance.
+
+        The ``dist_info_file`` argument can be either:
+
+        - the contents of a read ``variant.json``, as a byte string or string.
+        - an existing instance of :class:`variantlib.variants_json.VariantsJson`,
+          :class:`variantlib.pyproject_toml.VariantPyProjectToml` or another object
+          implementing the :class:`variantlib.models.variant_info.VariantInfo` protocol.
+          In this case, the metadata is copied to the new object.
+
+        :param dist_info_file:
+        :param expected_label: Validate that the metadata specifies a variant with the
+                               given label. This can be used to verify that the metadata
+                               is consistent with the filename.
+        """
 
         if isinstance(dist_info_file, VariantInfo):
             # Convert from another related class.

@@ -26,6 +26,10 @@ extensions = [
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
+autodoc_preserve_defaults = True
+autodoc_typehints = "description"
+autodoc_class_signature = "separated"
+
 intersphinx_mapping = {
     "packaging": ("https://packaging.pypa.io/en/stable/", None),
 }

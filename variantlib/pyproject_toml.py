@@ -1,3 +1,12 @@
+"""
+``pyproject.toml`` variant metadata support
+===========================================
+
+.. autoclass:: VariantPyProjectToml
+   :members:
+   :inherited-members:
+"""
+
 from __future__ import annotations
 
 import tomllib
@@ -19,8 +28,30 @@ __all__ = [
 
 @dataclass(init=False)
 class VariantPyProjectToml(VariantInfo):
+    """
+    Processed variant metadata from ``pyproject.toml``.
+
+    This class encompasses the contents of the ``variant`` table in a ``pyproject.toml``
+    file.
+
+    This class implements the :class:`variantlib.models.variant_info.VariantInfo`
+    protocol.
+    """
+
     def __init__(self, toml_data: dict[str, Any] | VariantInfo) -> None:
-        """Init from pre-read ``pyproject.toml`` data or another class"""
+        """
+        Instantiate from the deserialized TOML metadata or a compatible instance.
+
+        The ``toml_data`` argument can be either:
+
+        - a dictionary of ``pyproject.toml`` contents, for example obtained via
+          ``tomllib.load()``. In this case, the contents of ``variant`` table are
+          processed and validated (if any).
+        - an existing instance of :class:`variantlib.variants_json.VariantsJson`,
+          :class:`VariantPyProjectToml` or another object implementing the
+          :class:`variantlib.models.variant_info.VariantInfo` protocol.  In this case,
+          the metadata is copied to the new object.
+        """
 
         if isinstance(toml_data, VariantInfo):
             # Convert from another related class.

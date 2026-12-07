@@ -84,6 +84,7 @@ class ProviderInfo:
 
 @dataclass
 class VariantInfo:
+    #: test
     namespace_priorities: list[VariantNamespace] = field(default_factory=list)
     providers: dict[VariantNamespace, ProviderInfo] = field(default_factory=dict)
     variants: dict[str, VariantDescription] = field(default_factory=dict)
