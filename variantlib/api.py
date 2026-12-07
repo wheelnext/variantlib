@@ -1,4 +1,92 @@
-"""This file regroups the public API of the variantlib package."""
+"""
+High-level API
+==============
+
+This module provides a high-level implementations of the algorithms specified in
+:pep:`825`. The API is divided into two parts:
+
+1. Functions aimed at software consuming variant wheels, such as installers.
+2. Functions aimed at producing variant wheels, such as build backends.
+
+The API is designed under the assumption that the tools in question already support
+regular wheels, and provides for integrating the needed variant support into the
+existing code. For example, the library does not operate on wheels themselves, but
+rather on the contents of variant metadata file that the caller is expected to read and
+write from the archive.
+
+
+Variant provider support
+------------------------
+
+The functions defined here may call into :pep:`850` variant providers. The calls are
+done in a subprocess, using the Python interpreter passed as ``venv_python_executable``,
+or ``sys.executable`` if the parameter is not passed. The caller is responsible for
+ensuring that a compatible version of necessary provider plugins were securely installed
+in the environment (usually obtaining the requirement list using
+:meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()`).
+
+.. note::
+
+   The provider support is subject to change, to account for security requirements of
+   :pep:`850`.
+
+
+Consuming variant wheels
+------------------------
+
+There are two primary functions intended for variant wheel consumers:
+
+1. :func:`check_variant_supported()` that is passed the metadata from a single variant
+   wheel, and verifies whether said variant is compatible with the current system. For
+   example, it can be used when the user specifies a wheel to install directly.
+
+2. :func:`get_variants_by_priority()` that is passed combined wheel variant metadata
+   (usually from the index-level metadata) and returns a list of variants that are
+   compatible with the system, in order of preference. For example, it can be used when
+   the user requests installing a specified package.
+
+Both functions operate on variant metadata only, and are not concerned with other wheel
+metadata, such as platform compatibility tags. Both of them return filtered instances of
+:class:`variantlib.models.variant.VariantDescription`. The description for the
+ultimately selected variant should be then passed to
+:func:`get_variant_environment_dict()`, to obtain the values needed to process
+environment markers in the wheel's dependencies.
+
+Reference
+'''''''''
+
+.. autofunction:: variantlib.api.check_variant_supported
+.. autofunction:: variantlib.api.get_variants_by_priority
+.. autofunction:: variantlib.api.get_variant_environment_dict
+
+
+Producing variant wheels
+------------------------
+
+The producer-level API provides functions needed to create variant wheels.
+
+The :func:`validate_variant()` function is used to verify whether the specified
+combination of variant properties is valid. Per :pep:`xxx` performing this verification
+is not strictly required, but it can be helpful to avoid typos and other errors that
+would result in a wheel that can't be installed.
+
+The :func:`make_variant_dist_info()` function is used to prepare the variant metadata.
+It returns a string that needs to be written into the ``*.dist-info/variant.json`` file
+in the variant wheel.
+
+
+Reference
+'''''''''
+
+.. autofunction:: variantlib.api.validate_variant
+.. autofunction:: variantlib.api.make_variant_dist_info
+
+
+Deprecated helpers
+------------------
+
+.. autofunction:: variantlib.api.get_variant_label
+"""
 
 from __future__ import annotations
 
