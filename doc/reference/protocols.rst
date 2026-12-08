@@ -1,2 +1,1 @@
 .. automodule:: variantlib.protocols
-   :members:

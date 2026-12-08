@@ -14,7 +14,7 @@ from typing import Any, Protocol, Union, cast, get_args, get_origin
 
 
 class ValidationError(ValueError):
-    pass
+    """Invalid metadata"""
 
 
 def validate_matches_re(

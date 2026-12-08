@@ -1,3 +1,13 @@
+"""
+Variant provider models
+=======================
+
+.. autoclass:: VariantFeatureConfig
+   :members:
+.. autoclass:: ProviderConfig
+   :members:
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -35,6 +45,14 @@ __all__ = [
 
 @dataclass(frozen=True)
 class VariantFeatureConfig(BaseModel):
+    """
+    A feature entry with a list of values.
+
+    A data class implementing the :class:`variantlib.protocols.VariantFeatureConfigType`
+    protocol, used internally.
+    """
+
+    #: Name of the feature
     name: VariantFeatureName = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -47,7 +65,10 @@ class VariantFeatureConfig(BaseModel):
         }
     )
 
-    # Acceptable values in priority order
+    #: The (possibly ordered) list of values.
+    #:
+    #: Depending on the context, the order of the elements in the list may be
+    #: significant or not.
     values: list[VariantFeatureValue] = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -63,11 +84,24 @@ class VariantFeatureConfig(BaseModel):
         }
     )
 
+    #: Does this property allow multiple values per variant?
+    #:
+    #: When ``True``, the feature is allowed to have multiple corresponding values
+    #: within a single entry in the variants dictionary. If it is ``False``, then it is
+    #: an error to specify multiple values for the feature.
     multi_value: bool
 
 
 @dataclass(frozen=True)
 class ProviderConfig(BaseModel):
+    """
+    A complete list of variant properties from a single provider.
+
+    A data class encompassing a list of variant features and their values for a single
+    provider.
+    """
+
+    #: Namespace used for the provider
     namespace: VariantNamespace = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -80,7 +114,7 @@ class ProviderConfig(BaseModel):
         }
     )
 
-    # `VariantFeatureConfigs` in priority order
+    #: An ordered list of variant features and their values
     configs: list[VariantFeatureConfig] = field(
         metadata={
             "validator": lambda val: validate_and(

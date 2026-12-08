@@ -14,6 +14,11 @@ classes serve a dual purpose: they are meant to help plugin authors visualize th
 API, and they can also serve as abstract base classes for an actual plugin
 implementation. This module is intended to be fully self-contained and standalone, and
 it can be easily vendored into a plugin.
+
+.. autoclass:: VariantFeatureConfigType
+   :members:
+.. autoclass:: PluginType
+   :members:
 """
 
 from __future__ import annotations

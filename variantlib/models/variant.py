@@ -1,3 +1,18 @@
+"""
+Variant property models
+=======================
+
+.. autoclass:: VariantDescription
+   :members:
+.. autoclass:: VariantFeature
+   :members:
+.. autoclass:: VariantProperty
+   :inherited-members:
+   :members:
+.. autoclass:: VariantValidationResult
+   :members:
+"""
+
 from __future__ import annotations
 
 import contextlib
@@ -46,6 +61,9 @@ VARIANT_HASH_LENGTH = 8
 
 @dataclass(frozen=True, order=True)
 class VariantFeature(BaseModel):
+    """A data class encompassing a specific variant feature."""
+
+    #: Variant namespace
     namespace: VariantNamespace = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -57,6 +75,7 @@ class VariantFeature(BaseModel):
             )
         }
     )
+    #: Variant feature name
     feature: VariantFeatureName = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -76,11 +95,12 @@ class VariantFeature(BaseModel):
         return hash((VariantFeature, self.namespace, self.feature))
 
     def to_str(self) -> str:
-        # Variant-Property: <namespace> :: <feature> :: <val>
+        """Get the canonical ``{namespace} :: {feature}`` string"""
         return f"{self.namespace} :: {self.feature}"
 
     @classmethod
     def from_str(cls, input_str: str) -> Self:
+        """Create from the ``{namespace} :: {feature}`` string"""
         # Try matching the input string with the regex pattern
         match = VALIDATION_FEATURE_REGEX.fullmatch(input_str.strip())
         if match is None:
@@ -99,6 +119,11 @@ class VariantFeature(BaseModel):
 
 @dataclass(frozen=True, order=True)
 class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-order]
+    """
+    A data class encompassing a specific variant property.
+    """
+
+    #: Variant feature value
     value: VariantFeatureValue = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -118,14 +143,17 @@ class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-
 
     @property
     def feature_object(self) -> VariantFeature:
+        """Get the object for the variant feature"""
         return VariantFeature(namespace=self.namespace, feature=self.feature)
 
     def to_str(self) -> str:
+        """Get the canonical ``{namespace} :: {feature} :: {value}`` string"""
         # Variant-Property: <namespace> :: <feature> :: <val>
         return f"{self.namespace} :: {self.feature} :: {self.value}"
 
     @classmethod
     def from_str(cls, input_str: str) -> Self:
+        """Create from the ``{namespace} :: {feature} :: {value}`` string"""
         # Try matching the input string with the regex pattern
         match = VALIDATION_PROPERTY_REGEX.fullmatch(input_str.strip())
 
@@ -147,14 +175,13 @@ class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-
 @dataclass(frozen=True)
 class VariantDescription(BaseModel):
     """
-    A `Variant` is being described by a N >= 1 `VariantProperty`.
-    Each informing the packaging toolkit about a unique `namespace-feature-value`
-    combination.
+    A data class describing a single variant.
 
-    All together they identify the package producing a "variant hash", unique
-    to the exact combination of `VariantProperty` provided for a given package.
+    A data class storing the list of properties and the label of a particular
+    variant.
     """
 
+    #: The list of properties, sorted lexically by namespace, feature name and value
     properties: list[VariantProperty] = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -170,6 +197,7 @@ class VariantDescription(BaseModel):
         default_factory=list,
     )
 
+    #: Variant label
     label: str = field(
         metadata={
             "validator": lambda val: validate_and(
@@ -216,6 +244,7 @@ class VariantDescription(BaseModel):
     def is_null_variant(self) -> bool:
         """
         Check if the variant is a null variant.
+
         A null variant is a variant with no properties.
         """
         return not self.properties
@@ -273,10 +302,34 @@ class VariantDescription(BaseModel):
 
 @dataclass(frozen=True)
 class VariantValidationResult:
+    """A data class used to store the validation result for variant properties"""
+
+    #: A mapping from tested properties to validation results.
+    #:
+    #: The value is ``True`` for a valid property, ``False`` for an invalid property,
+    #: or ``None`` if property could not be verified (the provider plugin was not
+    #: available).
     results: dict[VariantProperty, bool | None]
+
+    #: A set of variant features that violated the
+    #: :class:`variantlib.protocols.VariantFeatureConfigType.multi_value` constraints.
+    #:
+    #: A feature is included in the set if the variant wheel specified more than one
+    #: value for it, while the corresponding ``multi_value`` field was ``False``.
     multi_value_violations: frozenset[VariantFeature]
 
     def is_valid(self, allow_unknown_plugins: bool = True) -> bool:
+        """
+        Determine whether the validation was successful.
+
+        :param allow_unknown_plugins: Whether properties from unavailable plugins should
+                                      be considered valid. If ``True``, validation will
+                                      succeed even if some of the properties could not
+                                      be validated. If ``False``, any missing plugin
+                                      will result in a failure.
+        :returns: ``True`` if validation succeeded, ``False`` otherwise.
+        """
+
         return (
             not self.multi_value_violations
             and False not in self.results.values()
