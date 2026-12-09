@@ -146,7 +146,7 @@ class VariantInfo:
 
     def copy_as_kwargs(self) -> dict[str, Any]:
         """
-        Return a copy of the variant metadata as a dictionary.
+        Return a copy of the variant metadata, excluding variants, as a dictionary.
 
         :return: A dictionary mapping attribute names to deep copies of values.
 
