@@ -120,8 +120,9 @@ class PluginType(Protocol):
         """
         Get supported configs for the current system.
 
-        :return: A list of variant features that feature at least one value that is
-                 compatible with the system, along with the compatible values.
+        :return: A list of variant features with at least one compatible value,
+                 along with their compatible values. Both the feature list and
+                 the value lists must be ordered from most to least preferred.
         :required: All plugins must define this function.
         """
         raise NotImplementedError
