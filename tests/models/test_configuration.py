@@ -6,11 +6,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from variantlib._internal.models.configuration import VariantConfiguration
 from variantlib.constants import (
     VALIDATION_FEATURE_NAME_REGEX,
     VALIDATION_NAMESPACE_REGEX,
 )
-from variantlib.models.configuration import VariantConfiguration
 
 if TYPE_CHECKING:
     from typing import Any

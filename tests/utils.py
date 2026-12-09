@@ -5,15 +5,18 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from zipfile import ZipFile
 
-from variantlib.api import ProviderConfig, VariantDescription, VariantProperty
-from variantlib.validators.base import validate_type
+from variantlib._internal.validators.base import validate_type
+from variantlib.models.provider import ProviderConfig
+from variantlib.models.variant import VariantDescription, VariantProperty
 
 if TYPE_CHECKING:
     from collections.abc import Generator
 
 
 def get_combinations(
-    provider_cfgs: list[ProviderConfig], namespace_priorities: list[str]
+    provider_cfgs: list[ProviderConfig],
+    namespace_priorities: list[str],
+    add_null_variant: bool,
 ) -> Generator[VariantDescription]:
     """Generate all possible combinations of `VariantProperty` given a list of
     `ProviderConfig`.
@@ -53,7 +56,8 @@ def get_combinations(
             yield VariantDescription(properties, label=f"{start}_{j}")
 
     # Finish by the null variant
-    yield VariantDescription()
+    if add_null_variant:
+        yield VariantDescription()
 
 
 def assert_zips_equal(

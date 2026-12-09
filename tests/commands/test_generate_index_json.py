@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import copy
 from typing import TYPE_CHECKING
 
-from variantlib.commands.main import main
+from variantlib._internal.commands.main import main
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VARIANT_INFO_DEFAULT_PRIO_KEY,

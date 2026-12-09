@@ -5,17 +5,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.utils import get_combinations
-from variantlib.api import VariantDescription, VariantProperty
-from variantlib.models.provider import ProviderConfig
-from variantlib.utils import (
+from variantlib._internal.utils import (
     aggregate_feature_priorities,
     aggregate_namespace_priorities,
     aggregate_property_priorities,
 )
+from variantlib.models.provider import ProviderConfig
+from variantlib.models.variant import VariantDescription, VariantProperty
 
 if TYPE_CHECKING:
+    from variantlib._internal.plugins.loader import BasePluginLoader
     from variantlib.models.provider import ProviderConfig
-    from variantlib.plugins.loader import BasePluginLoader
 
 
 @pytest.fixture
@@ -39,7 +39,9 @@ def test_get_combinations(configs: list[ProviderConfig]) -> None:
         "second_namespace",
     ]
 
-    assert list(get_combinations(configs, namespace_priorities)) == [
+    assert list(
+        get_combinations(configs, namespace_priorities, add_null_variant=True)
+    ) == [
         VariantDescription([val1a, val2a, val3a], label="0_0"),
         VariantDescription([val1a, val2a], label="0_1"),
         VariantDescription([val1a, val2b, val3a], label="0_2"),
@@ -81,7 +83,9 @@ def test_get_combinations_flipped_order(configs: list[ProviderConfig]) -> None:
         "test_namespace",
     ]
 
-    assert list(get_combinations(configs, namespace_priorities)) == [
+    assert list(
+        get_combinations(configs, namespace_priorities, add_null_variant=False)
+    ) == [
         VariantDescription([val1a, val2a, val3a], label="0_0"),
         VariantDescription([val1a, val2b, val3a], label="0_1"),
         VariantDescription([val1a, val2c, val3a], label="0_2"),
@@ -105,7 +109,6 @@ def test_get_combinations_flipped_order(configs: list[ProviderConfig]) -> None:
         VariantDescription([val2a], label="2_0"),
         VariantDescription([val2b], label="2_1"),
         VariantDescription([val2c], label="2_2"),
-        VariantDescription(),
     ]
 
 
@@ -114,7 +117,9 @@ def test_get_combinations_one_one_namespace_one(configs: list[ProviderConfig]) -
 
     namespace_priorities = ["second_namespace"]
 
-    assert list(get_combinations(configs, namespace_priorities)) == [
+    assert list(
+        get_combinations(configs, namespace_priorities, add_null_variant=True)
+    ) == [
         VariantDescription(
             [
                 VariantProperty("second_namespace", "name3", "val3a"),
@@ -137,7 +142,9 @@ def test_get_combinations_one_one_namespace_two(configs: list[ProviderConfig]) -
         "test_namespace",
     ]
 
-    assert list(get_combinations(configs, namespace_priorities)) == [
+    assert list(
+        get_combinations(configs, namespace_priorities, add_null_variant=True)
+    ) == [
         VariantDescription([val1a, val2a], label="0_0"),
         VariantDescription([val1a, val2b], label="0_1"),
         VariantDescription([val1a, val2c], label="0_2"),

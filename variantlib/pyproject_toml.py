@@ -1,22 +1,60 @@
+"""
+``pyproject.toml`` variant metadata support
+===========================================
+
+.. autoclass:: VariantPyProjectToml
+   :members:
+   :inherited-members:
+"""
+
 from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import PYPROJECT_TOML_TOP_KEY, VariantInfoJsonDict
 from variantlib.models.variant_info import VariantInfo
-from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any, Self
 
+__all__ = [
+    "VariantPyProjectToml",
+]
+
 
 @dataclass(init=False)
 class VariantPyProjectToml(VariantInfo):
+    """
+    Processed variant metadata from ``pyproject.toml``.
+
+    This class encompasses the contents of the ``variant`` table in a ``pyproject.toml``
+    file.
+
+    This class implements the :class:`variantlib.models.variant_info.VariantInfo`
+    protocol.
+    """
+
     def __init__(self, toml_data: dict[str, Any] | VariantInfo) -> None:
-        """Init from pre-read ``pyproject.toml`` data or another class"""
+        """
+        Instantiate from the deserialized TOML metadata or a compatible instance.
+
+        The ``toml_data`` argument can be either:
+
+        - a dictionary of ``pyproject.toml`` contents, for example obtained via
+          ``tomllib.load()``. In this case, the contents of ``variant`` table are
+          processed and validated (if any).
+        - an existing instance of :class:`variantlib.variants_json.VariantsJson`,
+          :class:`VariantPyProjectToml` or another object implementing the
+          :class:`variantlib.models.variant_info.VariantInfo` protocol.  In this case,
+          the metadata is copied to the new object.
+
+        :param toml_data:
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
+        """
 
         if isinstance(toml_data, VariantInfo):
             # Convert from another related class.
@@ -27,6 +65,12 @@ class VariantPyProjectToml(VariantInfo):
 
     @classmethod
     def from_path(cls, path: Path) -> Self:
+        """
+        Instantiate from a path.
+
+        The specified file will be open and deserialized as TOML.
+        """
+
         with path.open("rb") as f:
             return cls(tomllib.load(f))
 

@@ -11,13 +11,15 @@ import pytest
 import tomlkit
 
 from variantlib import __package_name__
-from variantlib.configuration import (
+from variantlib._internal.configuration import (
+    CONFIG_FILENAME,
     ConfigEnvironments,
     VariantConfiguration,
     get_configuration_files,
 )
-from variantlib.constants import CONFIG_FILENAME
-from variantlib.models.configuration import VariantConfiguration as ConfigurationModel
+from variantlib._internal.models.configuration import (
+    VariantConfiguration as ConfigurationModel,
+)
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
@@ -115,7 +117,9 @@ def test_get_configuration_files_macos(
 
 
 def test_get_default_config_with_no_file(mocker: MockerFixture) -> None:
-    mocker.patch("variantlib.configuration.get_configuration_files").return_value = {
+    mocker.patch(
+        "variantlib._internal.configuration.get_configuration_files"
+    ).return_value = {
         ConfigEnvironments.LOCAL: Path("/nonexistent/config.toml"),
         ConfigEnvironments.VIRTUALENV: Path("/nonexistent/config.toml"),
         ConfigEnvironments.USER: Path("/nonexistent/config.toml"),
@@ -159,7 +163,7 @@ def test_get_config_from_file(mocker: MockerFixture, tmp_path: Path) -> None:
         config_files = _get_config_files()
         config_files[env] = config_path
         mocker.patch(
-            "variantlib.configuration.get_configuration_files"
+            "variantlib._internal.configuration.get_configuration_files"
         ).return_value = config_files
 
         config = VariantConfiguration.get_config()
@@ -170,7 +174,7 @@ def test_get_config_from_file(mocker: MockerFixture, tmp_path: Path) -> None:
 
 def test_class_properties_with_default(mocker: MockerFixture) -> None:
     mocker.patch(
-        "variantlib.configuration.VariantConfiguration.get_config_file"
+        "variantlib._internal.configuration.VariantConfiguration.get_config_file"
     ).side_effect = FileNotFoundError
 
     VariantConfiguration.reset()

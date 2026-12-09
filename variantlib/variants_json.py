@@ -1,9 +1,19 @@
+"""
+JSON variant metadata support
+=============================
+
+.. autoclass:: VariantsJson
+   :members:
+   :inherited-members:
+"""
+
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import (
     VARIANT_INFO_DEFAULT_PRIO_KEY,
     VARIANT_INFO_NAMESPACE_KEY,
@@ -21,17 +31,45 @@ from variantlib.constants import (
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.validators.keytracking import KeyTrackingValidator
 
 if TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Self
 
+__all__ = [
+    "VariantsJson",
+]
+
 
 @dataclass(init=False)
 class VariantsJson(VariantInfo):
+    """
+    Processed JSON variant metadata file.
+
+    This class encompasses the contents of a JSON variant metadata file, such as the
+    index-level metadata file (``*-variants.json``). For wheel-level variant metadata
+    file, ``*.dist-info/variant.json``, the
+    :class:`variantlib.variant_dist_info.VariantDistInfo` should be used instead.
+
+    This class implements the :class:`variantlib.models.variant_info.VariantInfo`
+    protocol.
+    """
+
     def __init__(self, variants_json: VariantsJsonDict | VariantInfo) -> None:
-        """Init from pre-read ``variants.json`` data or another class"""
+        """
+        Instantiate from the deserialized JSON metadata or a compatible instance.
+
+        The ``variants_json`` argument can be either:
+
+        - a dictionary of wheel variant metadata, for example obtained via
+          ``json.load()``. In this case, the metadata is processed and validated.
+        - an existing instance of :class:`VariantsJson`,
+          :class:`variantlib.pyproject_toml.VariantPyProjectToml` or another object
+          implementing the :class:`variantlib.models.variant_info.VariantInfo` protocol.
+          In this case, the metadata is copied to the new object.
+
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
+        """
 
         if isinstance(variants_json, VariantInfo):
             # Convert from another related class.
@@ -74,7 +112,7 @@ class VariantsJson(VariantInfo):
     def _priorities_to_json(self) -> Generator[tuple[str, Any]]:
         yield (VARIANT_INFO_NAMESPACE_KEY, self.namespace_priorities)
 
-    def providers_dict(
+    def _providers_dict(
         self,
     ) -> dict[str, dict[str, str | list[str] | dict[str, list[str]] | bool]]:
         """Get a dictionary of providers in a format suitable for JSON serialization"""
@@ -91,7 +129,7 @@ class VariantsJson(VariantInfo):
         data: dict[str, Any] = {
             VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
             VARIANT_INFO_DEFAULT_PRIO_KEY: dict(self._priorities_to_json()),
-            VARIANT_INFO_PROVIDER_DATA_KEY: self.providers_dict(),
+            VARIANT_INFO_PROVIDER_DATA_KEY: self._providers_dict(),
             VARIANT_INFO_VARIANT_DATA_KEY: {
                 vhash: vdesc.to_dict() for vhash, vdesc in self.variants.items()
             },
@@ -100,7 +138,16 @@ class VariantsJson(VariantInfo):
         return json.dumps(data, indent=4, sort_keys=True)
 
     def merge(self, variant_dist_info: Self) -> None:
-        """Merge info from another wheel (VariantsJson instance)"""
+        """
+        Merge the variant metadata from another variant wheel.
+
+        Combine the metadata from ``variant_dist_info`` into this object, following the
+        algorithm specified in :pep:`850`.
+
+        :param variant_dist_info: Variant metadata to merge.
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is
+                   inconsistent (and therefore cannot be merged).
+        """
 
         # Merge the variant properties
         for label, properties in variant_dist_info.variants.items():

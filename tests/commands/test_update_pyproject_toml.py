@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import tomlkit
 
-from variantlib.commands.main import main
+from variantlib._internal.commands.main import main
 from variantlib.constants import (
     PYPROJECT_TOML_TOP_KEY,
     VARIANT_INFO_DEFAULT_PRIO_KEY,

@@ -57,27 +57,27 @@ test = [
 ]
 
 [project.scripts]
-variantlib = "variantlib.commands.main:main"
+variantlib = "variantlib._internal.commands.main:main"
 
 [project.entry-points."variantlib.actions"]
-add-wheel-to-index-json = "variantlib.commands.add_wheel_to_index_json:add_wheel_to_index_json"
-analyze-platform = "variantlib.commands.analyze_platform:analyze_platform"
-analyze-wheel = "variantlib.commands.analyze_wheel:analyze_wheel"
-config = "variantlib.commands.config.main:main"
-generate-index-json = "variantlib.commands.generate_index_json:generate_index_json"
-get-variant-hash = "variantlib.commands.get_variant_hash:get_variant_hash"
-make-variant = "variantlib.commands.make_variant:make_variant"
-plugins = "variantlib.commands.plugins.main:main"
-unmake-variant = "variantlib.commands.unmake_variant:unmake_variant"
-update-pyproject-toml = "variantlib.commands.update_pyproject_toml:update_pyproject_toml"
+add-wheel-to-index-json = "variantlib._internal.commands.add_wheel_to_index_json:add_wheel_to_index_json"
+analyze-platform = "variantlib._internal.commands.analyze_platform:analyze_platform"
+analyze-wheel = "variantlib._internal.commands.analyze_wheel:analyze_wheel"
+config = "variantlib._internal.commands.config.main:main"
+generate-index-json = "variantlib._internal.commands.generate_index_json:generate_index_json"
+get-variant-hash = "variantlib._internal.commands.get_variant_hash:get_variant_hash"
+make-variant = "variantlib._internal.commands.make_variant:make_variant"
+plugins = "variantlib._internal.commands.plugins.main:main"
+unmake-variant = "variantlib._internal.commands.unmake_variant:unmake_variant"
+update-pyproject-toml = "variantlib._internal.commands.update_pyproject_toml:update_pyproject_toml"
 
 [project.entry-points."variantlib.actions.config"]
-list-paths = "variantlib.commands.config.list_paths:list_paths"
-show = "variantlib.commands.config.show:show"
+list-paths = "variantlib._internal.commands.config.list_paths:list_paths"
+show = "variantlib._internal.commands.config.show:show"
 
 [project.entry-points."variantlib.actions.plugins"]
-list = "variantlib.commands.plugins.list_plugins:list_plugins"
-get-configs = "variantlib.commands.plugins.get_configs:get_configs"
+list = "variantlib._internal.commands.plugins.list_plugins:list_plugins"
+get-configs = "variantlib._internal.commands.plugins.get_configs:get_configs"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/"]

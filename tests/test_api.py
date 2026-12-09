@@ -62,7 +62,7 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
 
-    from variantlib.plugins.loader import BasePluginLoader
+    from variantlib._internal.plugins.loader import BasePluginLoader
 
 
 def test_api_accessible() -> None:
@@ -97,9 +97,13 @@ def test_get_variants_by_priority_roundtrip(
         "second_namespace": "tests.mocked_plugins:MockedPluginB",
     }
 
-    # The null-variant is always the last one and implicitly added
+    # The null-variant is always the last one
     combinations: list[VariantDescription] = [
-        *list(get_combinations(configs, namespace_priorities)),
+        *list(
+            get_combinations(
+                configs, namespace_priorities, add_null_variant=explicit_null
+            )
+        ),
     ]
 
     variants_json = {
@@ -188,7 +192,9 @@ def test_get_variants_by_priority_roundtrip_fuzz(
     namespace_priorities = list({provider_cfg.namespace for provider_cfg in configs})
 
     def get_or_skip_combinations() -> Generator[VariantDescription]:
-        for i, x in enumerate(get_combinations(configs, namespace_priorities)):
+        for i, x in enumerate(
+            get_combinations(configs, namespace_priorities, add_null_variant=False)
+        ):
             assume(i < 65536)
             yield x
 
@@ -426,7 +432,7 @@ def test_make_variant_dist_info(
                 ),
                 variant_info=VariantPyProjectToml(pyproject_toml)
                 if pyproject_toml is not None
-                else None,
+                else VariantInfo(),
                 variant_label=label,
                 expand_aot_plugin_properties=False,
             )
@@ -565,7 +571,9 @@ def test_make_variant_dist_info_invalid_label():
         ValidationError,
         match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
     ):
-        make_variant_dist_info(VariantDescription([]), variant_label="foo")
+        make_variant_dist_info(
+            VariantDescription([]), VariantInfo(), variant_label="foo"
+        )
     with pytest.raises(
         ValidationError,
         match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
@@ -574,6 +582,7 @@ def test_make_variant_dist_info_invalid_label():
             VariantDescription(
                 [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
             ),
+            VariantInfo(),
             variant_label=NULL_VARIANT_LABEL,
         )
     with pytest.raises(
@@ -582,6 +591,7 @@ def test_make_variant_dist_info_invalid_label():
     ):
         make_variant_dist_info(
             VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantInfo(),
             variant_label="foo/bar",
         )
 
@@ -851,7 +861,6 @@ def test_builtin_provider(provider: str, function: str) -> None:
                     label="test",
                     properties=[VariantProperty("static", "feature", "value")],
                 ),
-                VariantDescription(),
             ]
         elif function == "validate_variant":
             assert validate_variant(
@@ -935,3 +944,14 @@ def test_make_variant_dist_info_expand_aot_plugin_properties_when_not_used() -> 
         )
         == expected
     )
+
+
+def test_make_variant_dist_info_aot_plugin_disabled() -> None:
+    with pytest.raises(
+        ValidationError, match=r"Providers for namespaces {'ns2'} use `build-requires`"
+    ):
+        make_variant_dist_info(
+            VariantDescription([]),
+            variant_info=VariantPyProjectToml(PYPROJECT_TOML),
+            expand_aot_plugin_properties=False,
+        )

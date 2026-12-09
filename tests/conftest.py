@@ -7,7 +7,7 @@ from hypothesis import Verbosity, settings
 from pytest_mock import MockerFixture
 
 from tests.mocked_plugins import MockedEntryPoint
-from variantlib.plugins.loader import (
+from variantlib._internal.plugins.loader import (
     VARIANT_PROVIDER_CACHE_TABLE,
     BasePluginLoader,
     DictPluginLoader,
@@ -42,7 +42,9 @@ def mocked_plugin_loader() -> Generator[BasePluginLoader]:
 def mocked_entry_points(
     mocker: MockerFixture,
 ) -> None:
-    mocker.patch("variantlib.plugins.loader.entry_points")().select.return_value = [
+    mocker.patch(
+        "variantlib._internal.plugins.loader.entry_points"
+    )().select.return_value = [
         MockedEntryPoint("test_namespace", "tests.mocked_plugins:MockedPluginA"),
         MockedEntryPoint("second_namespace", "tests.mocked_plugins:MockedPluginB"),
         MockedEntryPoint(

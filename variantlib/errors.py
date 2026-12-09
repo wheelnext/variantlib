@@ -1,4 +1,4 @@
-from variantlib.validators.base import ValidationError
+from variantlib._internal.validators.base import ValidationError
 
 __all__ = [
     "ConfigurationError",
