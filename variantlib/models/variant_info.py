@@ -10,6 +10,7 @@ Variant metadata models
 
 from __future__ import annotations
 
+import tomllib
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -46,6 +47,7 @@ from variantlib.protocols import (
 )
 
 if TYPE_CHECKING:
+    from pathlib import Path
     from typing import Self
 
 
@@ -155,12 +157,24 @@ class VariantInfo:
         :param toml_data: A dictionary of ``pyproject.toml`` contents, as read by
                           :func:`tomllib.load()` or a compatible function.
         """
+
         validator = KeyTrackingValidator(
             PYPROJECT_TOML_TOP_KEY, toml_data.get(PYPROJECT_TOML_TOP_KEY, {})
         )
         ret = cls()
         ret._process_common(validator, build_requires_allowed=True)
         return ret
+
+    @classmethod
+    def from_pyproject_toml_path(cls: type[Self], path: Path) -> Self:
+        """
+        Initial from ``pyproject.toml`` file path.
+
+        :param path: Path to read.
+        """
+
+        with path.open("rb") as f:
+            return cls.from_pyproject_toml_data(tomllib.load(f))
 
     def copy_as_kwargs(self) -> dict[str, Any]:
         """
