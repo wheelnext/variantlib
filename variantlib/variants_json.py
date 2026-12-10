@@ -189,10 +189,6 @@ class VariantsJson(VariantInfo):
                     f"Expected: {old_provider_info!r}, found: {provider_info!r}"
                 )
 
-    @property
-    def _build_requires_allowed(self) -> bool:
-        return False
-
     def _process(self, variant_table: VariantsJsonDict) -> None:
         validator = KeyTrackingValidator(None, variant_table)
-        self._process_common(validator)
+        self._process_common(validator, build_requires_allowed=False)
