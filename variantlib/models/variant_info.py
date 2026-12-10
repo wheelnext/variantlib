@@ -14,8 +14,10 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from variantlib._internal.utils import plugin_api_from_requires
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
+    PYPROJECT_TOML_TOP_KEY,
     VALIDATION_FEATURE_NAME_REGEX,
     VALIDATION_NAMESPACE_REGEX,
     VALIDATION_PROVIDER_PLUGIN_API_REGEX,
@@ -44,7 +46,8 @@ from variantlib.protocols import (
 )
 
 if TYPE_CHECKING:
-    from variantlib._internal.validators.keytracking import KeyTrackingValidator
+    from typing import Self
+
 
 __all__ = [
     "ProviderInfo",
@@ -143,6 +146,21 @@ class VariantInfo:
     providers: dict[VariantNamespace, ProviderInfo] = field(default_factory=dict)
     #: Mapping from variant labels to variant properties.
     variants: dict[str, VariantDescription] = field(default_factory=dict)
+
+    @classmethod
+    def from_pyproject_toml_data(cls: type[Self], toml_data: dict[str, Any]) -> Self:
+        """
+        Init from ``pyproject.toml`` data.
+
+        :param toml_data: A dictionary of ``pyproject.toml`` contents, as read by
+                          :func:`tomllib.load()` or a compatible function.
+        """
+        validator = KeyTrackingValidator(
+            PYPROJECT_TOML_TOP_KEY, toml_data.get(PYPROJECT_TOML_TOP_KEY, {})
+        )
+        ret = cls()
+        ret._process_common(validator, build_requires_allowed=True)
+        return ret
 
     def copy_as_kwargs(self) -> dict[str, Any]:
         """
