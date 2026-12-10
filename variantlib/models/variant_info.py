@@ -130,16 +130,7 @@ class ProviderInfo:
 
 @dataclass
 class VariantInfo:
-    """
-    A class encapsulating variant metadata.
-
-    A model for variant metadata. It should not be used directly, but rather via one of
-    the following classes:
-
-    - :class:`variantlib.pyproject_toml.VariantPyProjectToml`,
-    - :class:`variantlib.variant_dist_info.VariantDistInfo`
-    - :class:`variantlib.variants_json.VariantsJson`
-    """
+    """A class encapsulating variant metadata."""
 
     #: All variant namespaces used in variant wheels for a given package version,
     #: ordered in decreasing priority.
