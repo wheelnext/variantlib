@@ -217,11 +217,9 @@ class VariantInfo:
             return VariantDescription([], label)
         return self.variants.get(label)
 
-    @property
-    def _build_requires_allowed(self) -> bool:
-        raise NotImplementedError
-
-    def _process_common(self, validator: KeyTrackingValidator) -> None:
+    def _process_common(
+        self, validator: KeyTrackingValidator, build_requires_allowed: bool
+    ) -> None:
         with (
             validator.get(VARIANT_INFO_DEFAULT_PRIO_KEY, dict[str, Any], {}),
             validator.get(
@@ -303,7 +301,7 @@ class VariantInfo:
                     ) as provider_builtin:
                         pass
 
-                    if provider_build_requires and not self._build_requires_allowed:
+                    if provider_build_requires and not build_requires_allowed:
                         raise ValidationError(
                             f"{validator.key}: "
                             f"{VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY} is not "
