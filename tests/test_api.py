@@ -54,7 +54,6 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
@@ -430,7 +429,7 @@ def test_make_variant_dist_info(
                     ],
                     label=label,
                 ),
-                variant_info=VariantPyProjectToml(pyproject_toml)
+                variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
                 if pyproject_toml is not None
                 else VariantInfo(),
                 variant_label=label,
@@ -952,6 +951,6 @@ def test_make_variant_dist_info_aot_plugin_disabled() -> None:
     ):
         make_variant_dist_info(
             VariantDescription([]),
-            variant_info=VariantPyProjectToml(PYPROJECT_TOML),
+            variant_info=VariantInfo.from_pyproject_toml_data(PYPROJECT_TOML),
             expand_aot_plugin_properties=False,
         )

@@ -28,7 +28,7 @@ from variantlib.models.variant import (
     VariantDescription,
     VariantProperty,
 )
-from variantlib.pyproject_toml import VariantPyProjectToml
+from variantlib.pyproject_toml import VariantInfo
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +127,9 @@ def make_variant(args: list[str]) -> None:
             )
 
     try:
-        pyproject_toml = VariantPyProjectToml.from_path(parsed_args.pyproject_toml)
+        pyproject_toml = VariantInfo.from_pyproject_toml_path(
+            parsed_args.pyproject_toml
+        )
     except FileNotFoundError:
         parser.error(f"{str(parsed_args.pyproject_toml)!r} does not exist")
     input_filepath: pathlib.Path = parsed_args.input_filepath
@@ -153,7 +155,7 @@ def _make_variant(
     is_null_variant: bool,
     properties: list[VariantProperty],
     validate_properties: bool = True,
-    variant_info: VariantPyProjectToml,
+    variant_info: VariantInfo,
     installer: str | None = None,
     use_isolation: bool = True,
     variant_label: str | None = None,

@@ -28,7 +28,6 @@ from variantlib.errors import PluginError, ValidationError
 from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
 from variantlib.protocols import PluginType, VariantFeatureConfigType, VariantNamespace
-from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
@@ -353,7 +352,7 @@ def test_load_plugin_invalid_arg() -> None:
                 ),
             },
         ),
-        VariantPyProjectToml(
+        VariantInfo.from_pyproject_toml_data(
             tomllib.loads(f"""
 [{PYPROJECT_TOML_TOP_KEY}.{VARIANT_INFO_DEFAULT_PRIO_KEY}]
 {VARIANT_INFO_NAMESPACE_KEY} = ["test_namespace", "second_namespace"]
