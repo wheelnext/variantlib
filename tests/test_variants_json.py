@@ -335,7 +335,7 @@ def test_roundtrip() -> None:
     assert json.loads(variants_json.to_str()) == json.loads(data)
 
 
-def test_merge_variants() -> None:
+def test_merge_variants(variants_json_cls) -> None:
     priority_data: PriorityJsonDict = {
         VARIANT_INFO_NAMESPACE_KEY: ["a", "b"],
     }
@@ -380,7 +380,7 @@ def test_merge_variants() -> None:
             }
         },
     }
-    merged = VariantsJson(
+    merged = variants_json_cls(
         {
             VARIANT_INFO_DEFAULT_PRIO_KEY: priority_data,
             VARIANT_INFO_PROVIDER_DATA_KEY: provider_data,
@@ -403,13 +403,13 @@ def test_merge_variants() -> None:
     )
 
     # Test that merging itself does not change anything.
-    v1 = VariantsJson(json_a)
-    v2 = VariantsJson(json_a)
+    v1 = variants_json_cls(json_a)
+    v2 = variants_json_cls(json_a)
     v1.merge(v2)
     assert v1 == v2
 
     # Test merging json_b.
-    v2 = VariantsJson(json_b)
+    v2 = variants_json_cls(json_b)
     v1.merge(v2)
     assert v1 == merged
 
@@ -439,7 +439,7 @@ def test_merge_variants() -> None:
         match=rf"Inconsistency in {VARIANT_INFO_DEFAULT_PRIO_KEY}\."
         rf"{VARIANT_INFO_NAMESPACE_KEY}",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
     # Test for mismatches in provider information.
     _json_data = copy.deepcopy(json_b)
@@ -450,7 +450,7 @@ def test_merge_variants() -> None:
         ValidationError,
         match=rf"Inconsistency in {VARIANT_INFO_PROVIDER_DATA_KEY}\.a",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
     _json_data = copy.deepcopy(json_a)
     _json_data[VARIANT_INFO_VARIANT_DATA_KEY]["foo"] = {
@@ -462,7 +462,7 @@ def test_merge_variants() -> None:
         ValidationError,
         match=rf"Inconsistency in {VARIANT_INFO_VARIANT_DATA_KEY}\.foo",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
 
 def test_null_variant_label(variants_json_cls):
