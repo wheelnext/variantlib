@@ -5,15 +5,11 @@ import logging
 import pathlib
 import zipfile
 from collections import defaultdict
-from typing import TYPE_CHECKING
 
 from variantlib import __package_name__
 from variantlib.constants import VALIDATION_WHEEL_NAME_REGEX, VARIANT_DIST_INFO_FILENAME
 from variantlib.errors import ValidationError
-from variantlib.variant_dist_info import VariantDistInfo
-
-if TYPE_CHECKING:
-    from variantlib.variants_json import VariantsJson
+from variantlib.models.variant_info import VariantInfo
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +36,7 @@ def generate_index_json(args: list[str]) -> None:
     if not directory.is_dir():
         raise NotADirectoryError(f"Directory not found: `{directory}`")
 
-    output_files: dict[str, VariantsJson] = {}
+    output_files: dict[str, VariantInfo] = {}
     seen_variants: dict[str, dict[str, set[str]]] = defaultdict(
         lambda: defaultdict(set)
     )
@@ -76,7 +72,9 @@ def generate_index_json(args: list[str]) -> None:
                         and components[0].endswith(".dist-info")
                         and components[1] == VARIANT_DIST_INFO_FILENAME
                     ):
-                        variant_dist_info = VariantDistInfo(zip_file.read(name), vlabel)
+                        variant_dist_info = VariantInfo.from_json_str(
+                            zip_file.read(name), require_one_variant=vlabel
+                        )
                         break
                 else:
                     logger.warning(
@@ -121,4 +119,4 @@ def generate_index_json(args: list[str]) -> None:
 
     for namever, variants_json in output_files.items():
         path = directory / f"{namever}-variants.json"
-        path.write_text(variants_json.to_str())
+        path.write_text(variants_json.to_json_str())

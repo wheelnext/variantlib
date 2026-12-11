@@ -10,12 +10,16 @@ Variant metadata models
 
 from __future__ import annotations
 
+import json
+import tomllib
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from variantlib._internal.utils import plugin_api_from_requires
+from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
+    PYPROJECT_TOML_TOP_KEY,
     VALIDATION_FEATURE_NAME_REGEX,
     VALIDATION_NAMESPACE_REGEX,
     VALIDATION_PROVIDER_PLUGIN_API_REGEX,
@@ -32,8 +36,12 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_PLUGIN_API_KEY,
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
     VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
+    VARIANT_INFO_SCHEMA_KEY,
+    VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
+    ProviderPluginJsonDict,
     VariantInfoJsonDict,
+    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription
@@ -44,7 +52,9 @@ from variantlib.protocols import (
 )
 
 if TYPE_CHECKING:
-    from variantlib._internal.validators.keytracking import KeyTrackingValidator
+    from pathlib import Path
+    from typing import Self
+
 
 __all__ = [
     "ProviderInfo",
@@ -122,19 +132,35 @@ class ProviderInfo:
             return self.plugin_api
         return plugin_api_from_requires(requires)
 
+    def _to_dict(
+        self,
+        allow_build_requires: bool = True,
+    ) -> ProviderPluginJsonDict:
+        ret: ProviderPluginJsonDict = {}
+        if self.requires:
+            ret[VARIANT_INFO_PROVIDER_REQUIRES_KEY] = self.requires
+        if self.optional:
+            ret[VARIANT_INFO_PROVIDER_OPTIONAL_KEY] = self.optional
+        if self.plugin_api is not None:
+            ret[VARIANT_INFO_PROVIDER_PLUGIN_API_KEY] = self.plugin_api
+        if self.static_properties:
+            ret[VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY] = self.static_properties
+        if self.feature_order:
+            ret[VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY] = self.feature_order
+        if self.build_requires:
+            if not allow_build_requires:
+                raise ValidationError(
+                    "Providers with build_requires cannot be exported to JSON"
+                )
+            ret[VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY] = self.build_requires
+        if self.builtin:
+            ret[VARIANT_INFO_PROVIDER_BUILTIN_KEY] = self.builtin
+        return ret
+
 
 @dataclass
 class VariantInfo:
-    """
-    A class encapsulating variant metadata.
-
-    A model for variant metadata. It should not be used directly, but rather via one of
-    the following classes:
-
-    - :class:`variantlib.pyproject_toml.VariantPyProjectToml`,
-    - :class:`variantlib.variant_dist_info.VariantDistInfo`
-    - :class:`variantlib.variants_json.VariantsJson`
-    """
+    """A class encapsulating variant metadata."""
 
     #: All variant namespaces used in variant wheels for a given package version,
     #: ordered in decreasing priority.
@@ -144,13 +170,107 @@ class VariantInfo:
     #: Mapping from variant labels to variant properties.
     variants: dict[str, VariantDescription] = field(default_factory=dict)
 
+    @classmethod
+    def from_pyproject_toml_data(cls: type[Self], toml_data: dict[str, Any]) -> Self:
+        """
+        Init from ``pyproject.toml`` data.
+
+        :param toml_data: A dictionary of ``pyproject.toml`` contents, as read by
+                          :func:`tomllib.load()` or a compatible function.
+        """
+
+        validator = KeyTrackingValidator(
+            PYPROJECT_TOML_TOP_KEY, toml_data.get(PYPROJECT_TOML_TOP_KEY, {})
+        )
+        ret = cls()
+        ret._process_common(validator, build_requires_allowed=True)
+        return ret
+
+    @classmethod
+    def from_pyproject_toml_path(cls: type[Self], path: Path) -> Self:
+        """
+        Initial from ``pyproject.toml`` file path.
+
+        :param path: Path to read.
+        """
+
+        with path.open("rb") as f:
+            return cls.from_pyproject_toml_data(tomllib.load(f))
+
+    @classmethod
+    def from_json_data(
+        cls: type[Self],
+        json_data: VariantsJsonDict,
+        require_one_variant: bool | str = False,
+    ) -> Self:
+        """
+        Init from JSON data.
+
+        :param json_data: A dictionary of ``variant.json`` or ``*-variants.json``
+                          contents, as read by :func:`json.load()` or a compatible
+                          function.
+        :param require_one_variant: Whether to require the variant metadata to define
+                                    exactly one variant. This is the case when reading
+                                    ``*.dist-info/variant.json``. If ``True`` and the
+                                    condition does not hold, a
+                                    :class:`variantlib.errors.ValidationError` is
+                                    raised. A label can be passed instead, in which case
+                                    a specific label is required.
+        """
+
+        validator = KeyTrackingValidator(None, json_data)
+        ret = cls()
+        ret._process_common(validator, build_requires_allowed=False)
+
+        if require_one_variant is not False:
+            if len(ret.variants) != 1:
+                raise ValidationError(
+                    f"{len(ret.variants)} variants found, expected exactly one"
+                )
+            if require_one_variant not in (True, ret.variant_label):
+                raise ValidationError(
+                    f"Variant label {ret.variant_label} found, "
+                    f"expected {require_one_variant}"
+                )
+
+        return ret
+
+    @classmethod
+    def from_json_str(
+        cls: type[Self],
+        json_str: bytes | str,
+        require_one_variant: bool | str = False,
+    ) -> Self:
+        """
+        Init from JSON string.
+
+        :param json_str: JSON data as a string or byte string.
+        :param require_one_variant: Whether to require the variant metadata to define
+                                    exactly one variant. This is the case when reading
+                                    ``*.dist-info/variant.json``. If ``True`` and the
+                                    condition does not hold, a
+                                    :class:`variantlib.errors.ValidationError` is
+                                    raised. A label can be passed instead, in which case
+                                    a specific label is required.
+        """
+
+        return cls.from_json_data(
+            json.loads(json_str), require_one_variant=require_one_variant
+        )
+
+    def to_json_str(self) -> str:
+        """Serialize as a JSON string"""
+        data = self._to_dict(allow_build_requires=False)
+        return json.dumps(data, indent=4, sort_keys=True)
+
     def copy_as_kwargs(self) -> dict[str, Any]:
         """
         Return a copy of the variant metadata, excluding variants, as a dictionary.
 
         :return: A dictionary mapping attribute names to deep copies of values.
 
-        >>> new_metadata = VariantInfo(**old_metadata.copy_as_kwargs())
+        .. deprecated:: 0.2.4
+           Internal method with surprising result. Use :func:`copy.deepcopy()` instead.
         """
 
         return {
@@ -217,11 +337,9 @@ class VariantInfo:
             return VariantDescription([], label)
         return self.variants.get(label)
 
-    @property
-    def _build_requires_allowed(self) -> bool:
-        raise NotImplementedError
-
-    def _process_common(self, validator: KeyTrackingValidator) -> None:
+    def _process_common(
+        self, validator: KeyTrackingValidator, build_requires_allowed: bool
+    ) -> None:
         with (
             validator.get(VARIANT_INFO_DEFAULT_PRIO_KEY, dict[str, Any], {}),
             validator.get(
@@ -303,7 +421,7 @@ class VariantInfo:
                     ) as provider_builtin:
                         pass
 
-                    if provider_build_requires and not self._build_requires_allowed:
+                    if provider_build_requires and not build_requires_allowed:
                         raise ValidationError(
                             f"{validator.key}: "
                             f"{VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY} is not "
@@ -426,3 +544,117 @@ class VariantInfo:
                 f"{all_providers_key} must list providers for all variants "
                 f"listed in {variant_data_key}; missing: {missing_providers}"
             )
+        assert all(label == vdesc.label for label, vdesc in self.variants.items())
+
+    def _to_dict(
+        self,
+        allow_build_requires: bool = True,
+    ) -> VariantsJsonDict:
+        return {
+            VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
+            VARIANT_INFO_DEFAULT_PRIO_KEY: {
+                VARIANT_INFO_NAMESPACE_KEY: self.namespace_priorities
+            },
+            VARIANT_INFO_PROVIDER_DATA_KEY: {
+                namespace: provider_info._to_dict(  # noqa: SLF001
+                    allow_build_requires=allow_build_requires
+                )
+                for namespace, provider_info in self.providers.items()
+            },
+            VARIANT_INFO_VARIANT_DATA_KEY: {
+                vhash: vdesc.to_dict() for vhash, vdesc in self.variants.items()
+            },
+        }
+
+    def merge(self, variant_dist_info: Self) -> None:
+        """
+        Merge the variant metadata from another variant wheel.
+
+        Combine the metadata from ``variant_dist_info`` into this object, following the
+        algorithm specified in :pep:`850`.
+
+        :param variant_dist_info: Variant metadata to merge.
+        :raises: - :class:`variantlib.errors.ValidationError` when metadata is
+                   inconsistent (and therefore cannot be merged).
+        """
+
+        # Merge the variant properties
+        for label, properties in variant_dist_info.variants.items():
+            if (old_properties := self.variants.get(label)) is None:
+                self.variants[label] = properties
+            elif old_properties != properties:
+                raise ValidationError(
+                    f"Inconsistency in {VARIANT_INFO_VARIANT_DATA_KEY}.{label}. "
+                    f"Expected: { {x.to_str() for x in old_properties.properties}!r} , "
+                    f"found: { {x.to_str() for x in properties.properties}!r}"
+                )
+        self.variants.update(variant_dist_info.variants)
+
+        # Merge namespace priorities
+        # Both lists should start with the same values, the longer one
+        # is the result
+        namespace_priorities = sorted(
+            (self.namespace_priorities, variant_dist_info.namespace_priorities), key=len
+        )
+        if (
+            namespace_priorities[0]
+            != namespace_priorities[1][: len(namespace_priorities[0])]
+        ):
+            raise ValidationError(
+                f"Inconsistency in {VARIANT_INFO_DEFAULT_PRIO_KEY}."
+                f"{VARIANT_INFO_NAMESPACE_KEY} when merging variants. "
+                f"Unable to merge: {namespace_priorities!r}"
+            )
+        self.namespace_priorities = namespace_priorities[1]
+
+        for namespace, provider_info in variant_dist_info.providers.items():
+            if (old_provider_info := self.providers.get(namespace)) is None:
+                # If provider not yet specified, just copy it
+                self.providers[namespace] = provider_info
+            # Otherwise, verify consistency
+            elif provider_info != old_provider_info:
+                raise ValidationError(
+                    f"Inconsistency in {VARIANT_INFO_PROVIDER_DATA_KEY}.{namespace}. "
+                    f"Expected: {old_provider_info!r}, found: {provider_info!r}"
+                )
+
+    @property
+    def variant_label(self) -> str:
+        """
+        The label for the only variant in :attr:`variants`.
+
+        Accessing this property is only valid when there is exactly one variant defined
+        in the metadata. Setting it will update the label in :attr:`variant_desc`.
+        """
+
+        if len(self.variants) != 1:
+            raise ValidationError(
+                f"{len(self.variants)} variants found, expected exactly one"
+            )
+        return next(iter(self.variants.keys()))
+
+    @variant_label.setter
+    def variant_label(self, new_label: str) -> None:
+        self.variant_desc = VariantDescription(
+            self.variant_desc.properties, label=new_label
+        )
+        self.variants = {new_label: self.variant_desc}
+
+    @property
+    def variant_desc(self) -> VariantDescription:
+        """
+        The description (properties) for the only variant in :attr:`variants`.
+
+        Getting this property is only valid when there is exactly one variant defined
+        in the metadata. Setting it will replace the current value of :attr:`variants`.
+        """
+
+        if len(self.variants) != 1:
+            raise ValidationError(
+                f"{len(self.variants)} variants found, expected exactly one"
+            )
+        return next(iter(self.variants.values()))
+
+    @variant_desc.setter
+    def variant_desc(self, new_desc: VariantDescription) -> None:
+        self.variants = {new_desc.label: new_desc}

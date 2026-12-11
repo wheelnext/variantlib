@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from variantlib import __package_name__
 from variantlib.constants import VALIDATION_WHEEL_NAME_REGEX, VARIANT_DIST_INFO_FILENAME
-from variantlib.variant_dist_info import VariantDistInfo
+from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
     from variantlib.models.variant import VariantDescription
@@ -75,7 +75,9 @@ def analyze_wheel(args: list[str]) -> None:
                 and components[0].endswith(".dist-info")
                 and components[1] == VARIANT_DIST_INFO_FILENAME
             ):
-                variant_dist_info = VariantDistInfo(zip_file.read(name), variant_label)
+                variant_dist_info = VariantInfo.from_json_str(
+                    zip_file.read(name), require_one_variant=variant_label
+                )
                 break
         else:
             raise ValueError(f"Invalid wheel -- no {VARIANT_DIST_INFO_FILENAME} found")

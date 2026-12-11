@@ -90,6 +90,7 @@ Deprecated helpers
 
 from __future__ import annotations
 
+import copy
 import itertools
 import logging
 import pathlib
@@ -119,8 +120,6 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import VariantInfo
-from variantlib.variant_dist_info import VariantDistInfo
-from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
     from variantlib.protocols import VariantNamespace
@@ -139,7 +138,7 @@ __all__ = [
 
 def get_variants_by_priority(
     *,
-    variants_json: VariantsJsonDict | VariantsJson,
+    variants_json: VariantsJsonDict | VariantInfo,
     venv_python_executable: str | pathlib.Path | None = None,
     enable_optional_plugins: bool | list[VariantNamespace] = False,
 ) -> list[VariantDescription]:
@@ -153,7 +152,7 @@ def get_variants_by_priority(
 
     :param variants_json: A loaded index-level variant metadata file, either as
                           deserialized JSON or a
-                          :class:`variantlib.variants_json.VariantsJson` instance.
+                          :class:`variantlib.models.variant_info.VariantInfo` instance.
     :param venv_python_executable: Path to the Python executable used to load provider
                                    plugins. If not specified, ``sys.executable`` will be
                                    used.
@@ -165,8 +164,8 @@ def get_variants_by_priority(
     """
 
     supported_vprops = []
-    if not isinstance(variants_json, VariantsJson):
-        variants_json = VariantsJson(variants_json)
+    if not isinstance(variants_json, VariantInfo):
+        variants_json = VariantInfo.from_json_data(variants_json)
 
     assert all(vdesc.label == label for label, vdesc in variants_json.variants.items())
 
@@ -323,19 +322,19 @@ def make_variant_dist_info(
     :return: The generated contents of ``variant.json``, as a string.
     """
 
-    # If we have been parsed VariantInfo, convert it to DistMetadata.
+    # If we have been parsed VariantInfo, copy it.
     # If not, start with an empty class.
-    if variant_info is None:
-        variant_info = VariantInfo()
-    variant_json = VariantDistInfo(variant_info)
-    variant_json.variant_desc = vdesc
+    variant_info = (
+        copy.deepcopy(variant_info) if variant_info is not None else VariantInfo()
+    )
+    variant_info.variant_desc = vdesc
     if variant_label is not None:
         warnings.warn(
             "Passing variant_label is deprecated, provide VariantDescription() "
             "with label instead",
             stacklevel=2,
         )
-    variant_json.variant_label = get_variant_label(vdesc, variant_label)
+    variant_info.variant_label = get_variant_label(vdesc, variant_label)
 
     build_namespaces = {
         ns
@@ -367,23 +366,23 @@ def make_variant_dist_info(
         for config in configs:
             if config.namespace not in build_namespaces:
                 continue
-            assert variant_json.providers[config.namespace].build_requires
-            variant_json.providers[config.namespace].build_requires = []
-            variant_json.providers[config.namespace].plugin_api = None
-            variant_json.providers[config.namespace].static_properties = {}
+            assert variant_info.providers[config.namespace].build_requires
+            variant_info.providers[config.namespace].build_requires = []
+            variant_info.providers[config.namespace].plugin_api = None
+            variant_info.providers[config.namespace].static_properties = {}
             for vfeat in config.configs:
                 if vfeat.multi_value:
                     raise ValidationError(
                         f"Feature '{config.namespace} :: {vfeat.name}' is "
                         "multi-value, which is invalid for ahead-of-time plugins"
                     )
-                variant_json.providers[config.namespace].static_properties[
+                variant_info.providers[config.namespace].static_properties[
                     vfeat.name
                 ] = vfeat.values
 
             # set feature-order only if at least 2 features defined
             if len(config.configs) > 1:
-                variant_json.providers[config.namespace].feature_order = [
+                variant_info.providers[config.namespace].feature_order = [
                     vfeat.name for vfeat in config.configs
                 ]
 
@@ -396,7 +395,7 @@ def make_variant_dist_info(
         for vprop in vdesc.properties:
             if vprop.namespace not in build_namespaces:
                 continue
-            if vprop.value not in variant_json.providers[
+            if vprop.value not in variant_info.providers[
                 vprop.namespace
             ].static_properties.get(vprop.feature, []):
                 raise ValidationError(
@@ -405,7 +404,7 @@ def make_variant_dist_info(
                     "plugins"
                 )
 
-    return variant_json.to_str()
+    return variant_info.to_json_str()
 
 
 def check_variant_supported(
@@ -438,12 +437,10 @@ def check_variant_supported(
     """
 
     if vdesc is None:
-        if variant_info is None or not isinstance(variant_info, VariantsJson):
-            raise TypeError("vdesc or variant_info=VariantsJson(...) must be provided")
+        if variant_info is None:
+            raise TypeError("vdesc or variant_info must be provided")
         if len(variant_info.variants) != 1:
-            raise ValueError(
-                "variant_info=VariantsJson(...) must describe exactly one variant"
-            )
+            raise ValueError("variant_info must describe exactly one variant")
         vdesc = next(iter(variant_info.variants.values()))
 
     venv_python_executable = (

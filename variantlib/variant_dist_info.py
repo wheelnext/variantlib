@@ -14,7 +14,6 @@ from dataclasses import dataclass
 
 from variantlib.constants import VARIANT_DIST_INFO_FILENAME
 from variantlib.errors import ValidationError
-from variantlib.models.variant import VariantDescription
 from variantlib.models.variant_info import VariantInfo
 from variantlib.variants_json import VariantsJson
 
@@ -34,6 +33,10 @@ class VariantDistInfo(VariantsJson):
 
     This class implements the :class:`variantlib.models.variant_info.VariantInfo`
     protocol.
+
+    .. deprecated:: 0.2.4
+       Use :func:`variantlib.models.variant_info.VariantInfo.from_json_data()`
+       or :func:`variantlib.models.variant_info.VariantInfo.from_json_str()`.
     """
 
     def __init__(
@@ -77,28 +80,3 @@ class VariantDistInfo(VariantsJson):
                 f"{VARIANT_DIST_INFO_FILENAME} specifies label "
                 f"{self.variant_label}, expected {expected_label}"
             )
-
-    @property
-    def variant_label(self) -> str:
-        """The label for the wheel variant"""
-
-        assert len(self.variants) == 1
-        return next(iter(self.variants.keys()))
-
-    @variant_label.setter
-    def variant_label(self, new_label: str) -> None:
-        self.variant_desc = VariantDescription(
-            self.variant_desc.properties, label=new_label
-        )
-        self.variants = {new_label: self.variant_desc}
-
-    @property
-    def variant_desc(self) -> VariantDescription:
-        """The description (properties) for the wheel variant"""
-
-        assert len(self.variants) == 1
-        return next(iter(self.variants.values()))
-
-    @variant_desc.setter
-    def variant_desc(self, new_desc: VariantDescription) -> None:
-        self.variants = {new_desc.label: new_desc}

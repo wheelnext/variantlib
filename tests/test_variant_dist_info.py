@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import json
-import re
 from typing import TYPE_CHECKING
 
 import pytest
 
 from variantlib.constants import (
-    VARIANT_DIST_INFO_FILENAME,
     VARIANT_INFO_DEFAULT_PRIO_KEY,
     VARIANT_INFO_NAMESPACE_KEY,
     VARIANT_INFO_PROVIDER_DATA_KEY,
@@ -31,15 +29,35 @@ VARIANT_JSON = {
 }
 
 
+def variant_info_wrapper(
+    json_str: str | bytes, expected_label: str | None = None
+) -> VariantInfo:
+    return VariantInfo.from_json_str(
+        json_str, require_one_variant=True if expected_label is None else expected_label
+    )
+
+
+@pytest.fixture(
+    params=[
+        VariantDistInfo,
+        variant_info_wrapper,
+    ]
+)
+def variant_json_cls(request):
+    return request.param
+
+
 @pytest.mark.parametrize("json_type", [str, bytes])
 @pytest.mark.parametrize("expected_label", [None, "test"])
-def test_variant_dist_info(json_type: type, expected_label: str | None) -> None:
+def test_variant_dist_info(
+    variant_json_cls, json_type: type, expected_label: str | None
+) -> None:
     vjson_str = (
         json.dumps(VARIANT_JSON)
         if json_type is str
         else json.dumps(VARIANT_JSON).encode()
     )
-    variant_dist_info = VariantDistInfo(vjson_str, expected_label=expected_label)
+    variant_dist_info = variant_json_cls(vjson_str, expected_label=expected_label)
     assert variant_dist_info.namespace_priorities == ["ns"]
     assert variant_dist_info.providers == {"ns": ProviderInfo(requires=["ns-pkg"])}
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="test")
@@ -49,9 +67,11 @@ def test_variant_dist_info(json_type: type, expected_label: str | None) -> None:
 
 
 @pytest.mark.parametrize("expected_label", [None, "fancy1"])
-def test_variant_dist_info_custom_label(expected_label: str | None) -> None:
+def test_variant_dist_info_custom_label(
+    variant_json_cls, expected_label: str | None
+) -> None:
     vjson_str = json.dumps(VARIANT_JSON).replace("test", "fancy1")
-    variant_dist_info = VariantDistInfo(vjson_str, expected_label=expected_label)
+    variant_dist_info = variant_json_cls(vjson_str, expected_label=expected_label)
     assert variant_dist_info.namespace_priorities == ["ns"]
     assert variant_dist_info.providers == {"ns": ProviderInfo(requires=["ns-pkg"])}
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="fancy1")
@@ -60,7 +80,9 @@ def test_variant_dist_info_custom_label(expected_label: str | None) -> None:
     assert variant_dist_info.variant_label == "fancy1"
 
 
-def test_variant_dist_info_multiple_variants(test_artifact_path: Path) -> None:
+def test_variant_dist_info_multiple_variants(
+    variant_json_cls, test_artifact_path: Path
+) -> None:
     json_file = (
         test_artifact_path / "variant_json_files/dummy_project-1.0.0-variants.json"
     )
@@ -68,20 +90,19 @@ def test_variant_dist_info_multiple_variants(test_artifact_path: Path) -> None:
     if not json_file.exists() or not json_file.is_file():
         raise FileNotFoundError(f"Expected JSON file does not exist: {json_file}")
 
-    with pytest.raises(
-        ValidationError,
-        match=re.escape(
-            f"{VARIANT_DIST_INFO_FILENAME} specifies 10 variants, expected exactly one"
-        ),
-    ):
-        VariantDistInfo(json_file.read_text())
+    with pytest.raises(ValidationError, match=r"10 variants.*expected exactly one"):
+        variant_json_cls(json_file.read_text())
 
 
-def test_new_variant_dist_info() -> None:
+def test_new_variant_dist_info(variant_json_cls) -> None:
     variant_info = VariantInfo(
         namespace_priorities=["ns"], providers={"ns": ProviderInfo(requires=["ns-pkg"])}
     )
-    variant_dist_info = VariantDistInfo(variant_info)
+    variant_dist_info = (
+        VariantDistInfo(variant_info)
+        if variant_json_cls is VariantDistInfo
+        else variant_info
+    )
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="a")
     variant_dist_info.variant_desc = vdesc
     assert variant_dist_info.namespace_priorities == variant_info.namespace_priorities
