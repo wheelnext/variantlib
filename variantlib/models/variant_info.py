@@ -269,7 +269,8 @@ class VariantInfo:
 
         :return: A dictionary mapping attribute names to deep copies of values.
 
-        >>> new_metadata = VariantInfo(**old_metadata.copy_as_kwargs())
+        .. deprecated:: 0.2.4
+           Internal method with surprising result. Use :func:`copy.deepcopy()` instead.
         """
 
         return {
