@@ -10,6 +10,7 @@ Variant metadata models
 
 from __future__ import annotations
 
+import json
 import tomllib
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -210,6 +211,11 @@ class VariantInfo:
         ret = cls()
         ret._process_common(validator, build_requires_allowed=False)
         return ret
+
+    def to_json_str(self) -> str:
+        """Serialize as a JSON string"""
+        data = self._to_dict(allow_build_requires=False)
+        return json.dumps(data, indent=4, sort_keys=True)
 
     def copy_as_kwargs(self) -> dict[str, Any]:
         """

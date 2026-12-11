@@ -9,7 +9,6 @@ JSON variant metadata support
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -66,8 +65,7 @@ class VariantsJson(VariantInfo):
 
     def to_str(self) -> str:
         """Serialize variants.json as a JSON string"""
-        data = self._to_dict(allow_build_requires=False)
-        return json.dumps(data, indent=4, sort_keys=True)
+        return self.to_json_str()
 
     def _process(self, variant_table: VariantsJsonDict) -> None:
         validator = KeyTrackingValidator(None, variant_table)

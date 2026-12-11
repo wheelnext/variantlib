@@ -274,18 +274,21 @@ def test_conversion(cls: type[VariantPyProjectToml | VariantsJson]) -> None:
         assert converted.variants == {}
 
 
-def test_to_str() -> None:
-    variants_json = VariantsJson(
-        VariantInfo(
-            namespace_priorities=["ns2", "ns1"],
-            providers={
-                "ns1": ProviderInfo(
-                    requires=["ns1-pkg >= 1.0.0", "ns1-dep"],
-                    plugin_api="ns1_pkg:Plugin",
-                ),
-                "ns2": ProviderInfo(requires=["ns2_pkg"], plugin_api="ns2_pkg:Plugin"),
-            },
-        )
+def test_to_str(variants_json_cls) -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=["ns2", "ns1"],
+        providers={
+            "ns1": ProviderInfo(
+                requires=["ns1-pkg >= 1.0.0", "ns1-dep"],
+                plugin_api="ns1_pkg:Plugin",
+            ),
+            "ns2": ProviderInfo(requires=["ns2_pkg"], plugin_api="ns2_pkg:Plugin"),
+        },
+    )
+    variants_json = (
+        variants_json_cls(variant_info)
+        if variants_json_cls is VariantsJson
+        else variant_info
     )
     vdesc1 = VariantDescription(
         [
@@ -304,7 +307,7 @@ def test_to_str() -> None:
         "a": vdesc1,
         "b": vdesc2,
     }
-    assert json.loads(variants_json.to_str()) == {
+    assert json.loads(variants_json.to_json_str()) == {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["ns2", "ns1"],
@@ -326,13 +329,13 @@ def test_to_str() -> None:
     }
 
 
-def test_roundtrip() -> None:
+def test_roundtrip(variants_json_cls) -> None:
     json_file = Path(
         "tests/artifacts/variant_json_files/dummy_project-1.0.0-variants.json"
     )
     data = json_file.read_text()
-    variants_json = VariantsJson(json.loads(data))
-    assert json.loads(variants_json.to_str()) == json.loads(data)
+    variants_json = variants_json_cls(json.loads(data))
+    assert json.loads(variants_json.to_json_str()) == json.loads(data)
 
 
 def test_merge_variants(variants_json_cls) -> None:
