@@ -28,7 +28,6 @@ from variantlib.errors import PluginError, ValidationError
 from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
 from variantlib.protocols import PluginType, VariantFeatureConfigType, VariantNamespace
-from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -366,7 +365,7 @@ def test_load_plugin_invalid_arg() -> None:
 {VARIANT_INFO_PROVIDER_PLUGIN_API_KEY} = "tests.mocked_plugins:MockedPluginB"
 """)
         ),
-        VariantsJson(
+        VariantInfo.from_json_data(
             {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {
                     VARIANT_INFO_NAMESPACE_KEY: ["test_namespace", "second_namespace"]

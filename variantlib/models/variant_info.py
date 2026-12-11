@@ -198,19 +198,54 @@ class VariantInfo:
             return cls.from_pyproject_toml_data(tomllib.load(f))
 
     @classmethod
-    def from_json_data(cls: type[Self], json_data: dict[str, Any]) -> Self:
+    def from_json_data(
+        cls: type[Self], json_data: VariantsJsonDict, require_one_variant: bool = False
+    ) -> Self:
         """
         Init from JSON data.
 
         :param json_data: A dictionary of ``variant.json`` or ``*-variants.json``
                           contents, as read by :func:`json.load()` or a compatible
                           function.
+        :param require_one_variant: Whether to require the variant metadata to define
+                                    exactly one variant. This is the case when reading
+                                    ``*.dist-info/variant.json``. If ``True`` and the
+                                    condition does not hold, a
+                                    :class:`variantlib.errors.ValidationError` is
+                                    raised.
         """
 
         validator = KeyTrackingValidator(None, json_data)
         ret = cls()
         ret._process_common(validator, build_requires_allowed=False)
+
+        if require_one_variant:
+            if len(ret.variants) != 1:
+                raise ValidationError(
+                    f"{len(ret.variants)} variants found, expected exactly one"
+                )
+
         return ret
+
+    @classmethod
+    def from_json_str(
+        cls: type[Self], json_str: bytes | str, require_one_variant: bool = False
+    ) -> Self:
+        """
+        Init from JSON string.
+
+        :param json_str: JSON data as a string or byte string.
+        :param require_one_variant: Whether to require the variant metadata to define
+                                    exactly one variant. This is the case when reading
+                                    ``*.dist-info/variant.json``. If ``True`` and the
+                                    condition does not hold, a
+                                    :class:`variantlib.errors.ValidationError` is
+                                    raised.
+        """
+
+        return cls.from_json_data(
+            json.loads(json_str), require_one_variant=require_one_variant
+        )
 
     def to_json_str(self) -> str:
         """Serialize as a JSON string"""
