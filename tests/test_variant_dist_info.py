@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import json
-import re
 from typing import TYPE_CHECKING
 
 import pytest
 
 from variantlib.constants import (
-    VARIANT_DIST_INFO_FILENAME,
     VARIANT_INFO_DEFAULT_PRIO_KEY,
     VARIANT_INFO_NAMESPACE_KEY,
     VARIANT_INFO_PROVIDER_DATA_KEY,
@@ -29,6 +27,16 @@ VARIANT_JSON = {
     },
     VARIANT_INFO_VARIANT_DATA_KEY: {"test": {"ns": {"f": ["v"]}}},
 }
+
+
+@pytest.fixture(
+    params=[
+        VariantDistInfo,
+        lambda json_str: VariantInfo.from_json_str(json_str, require_one_variant=True),
+    ]
+)
+def variant_json_cls(request):
+    return request.param
 
 
 @pytest.mark.parametrize("json_type", [str, bytes])
@@ -60,7 +68,9 @@ def test_variant_dist_info_custom_label(expected_label: str | None) -> None:
     assert variant_dist_info.variant_label == "fancy1"
 
 
-def test_variant_dist_info_multiple_variants(test_artifact_path: Path) -> None:
+def test_variant_dist_info_multiple_variants(
+    variant_json_cls, test_artifact_path: Path
+) -> None:
     json_file = (
         test_artifact_path / "variant_json_files/dummy_project-1.0.0-variants.json"
     )
@@ -68,13 +78,8 @@ def test_variant_dist_info_multiple_variants(test_artifact_path: Path) -> None:
     if not json_file.exists() or not json_file.is_file():
         raise FileNotFoundError(f"Expected JSON file does not exist: {json_file}")
 
-    with pytest.raises(
-        ValidationError,
-        match=re.escape(
-            f"{VARIANT_DIST_INFO_FILENAME} specifies 10 variants, expected exactly one"
-        ),
-    ):
-        VariantDistInfo(json_file.read_text())
+    with pytest.raises(ValidationError, match=r"10 variants.*expected exactly one"):
+        variant_json_cls(json_file.read_text())
 
 
 def test_new_variant_dist_info() -> None:

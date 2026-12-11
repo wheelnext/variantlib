@@ -120,7 +120,6 @@ from variantlib.models.variant import (
 )
 from variantlib.models.variant_info import VariantInfo
 from variantlib.variant_dist_info import VariantDistInfo
-from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
     from variantlib.protocols import VariantNamespace
@@ -139,7 +138,7 @@ __all__ = [
 
 def get_variants_by_priority(
     *,
-    variants_json: VariantsJsonDict | VariantsJson,
+    variants_json: VariantsJsonDict | VariantInfo,
     venv_python_executable: str | pathlib.Path | None = None,
     enable_optional_plugins: bool | list[VariantNamespace] = False,
 ) -> list[VariantDescription]:
@@ -153,7 +152,7 @@ def get_variants_by_priority(
 
     :param variants_json: A loaded index-level variant metadata file, either as
                           deserialized JSON or a
-                          :class:`variantlib.variants_json.VariantsJson` instance.
+                          :class:`variantlib.models.variant_info.VariantInfo` instance.
     :param venv_python_executable: Path to the Python executable used to load provider
                                    plugins. If not specified, ``sys.executable`` will be
                                    used.
@@ -165,8 +164,8 @@ def get_variants_by_priority(
     """
 
     supported_vprops = []
-    if not isinstance(variants_json, VariantsJson):
-        variants_json = VariantsJson(variants_json)
+    if not isinstance(variants_json, VariantInfo):
+        variants_json = VariantInfo.from_json_data(variants_json)
 
     assert all(vdesc.label == label for label, vdesc in variants_json.variants.items())
 
@@ -405,7 +404,7 @@ def make_variant_dist_info(
                     "plugins"
                 )
 
-    return variant_json.to_str()
+    return variant_json.to_json_str()
 
 
 def check_variant_supported(
@@ -438,12 +437,10 @@ def check_variant_supported(
     """
 
     if vdesc is None:
-        if variant_info is None or not isinstance(variant_info, VariantsJson):
-            raise TypeError("vdesc or variant_info=VariantsJson(...) must be provided")
+        if variant_info is None:
+            raise TypeError("vdesc or variant_info must be provided")
         if len(variant_info.variants) != 1:
-            raise ValueError(
-                "variant_info=VariantsJson(...) must describe exactly one variant"
-            )
+            raise ValueError("variant_info must describe exactly one variant")
         vdesc = next(iter(variant_info.variants.values()))
 
     venv_python_executable = (

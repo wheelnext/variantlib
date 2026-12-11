@@ -54,7 +54,6 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -128,8 +127,6 @@ def test_get_variants_by_priority_roundtrip(
         raise ValueError(
             f"Did not conform the `VariantsJsonDict` format: {variants_json}"
         )
-
-    # variants_json = VariantsJson(typed_variants_json)
 
     assert get_variants_by_priority(variants_json=typed_variants_json) == combinations
 
@@ -440,21 +437,6 @@ def test_make_variant_dist_info(
     )
 
 
-@pytest.fixture
-def common_variant_info() -> VariantInfo:
-    return VariantInfo(
-        namespace_priorities=["test_namespace", "second_namespace"],
-        providers={
-            "test_namespace": ProviderInfo(
-                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginA"
-            ),
-            "second_namespace": ProviderInfo(
-                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginB"
-            ),
-        },
-    )
-
-
 @pytest.mark.parametrize(
     ("vdesc", "expected"),
     [
@@ -481,10 +463,20 @@ def common_variant_info() -> VariantInfo:
     ],
 )
 def test_check_variant_supported_dist(
-    common_variant_info: VariantInfo, vdesc: VariantDescription, expected: bool
+    vdesc: VariantDescription, expected: bool
 ) -> None:
-    variant_json = VariantsJson(common_variant_info)
-    variant_json.variants[vdesc.hexdigest] = vdesc
+    variant_json = VariantInfo(
+        namespace_priorities=["test_namespace", "second_namespace"],
+        providers={
+            "test_namespace": ProviderInfo(
+                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginA"
+            ),
+            "second_namespace": ProviderInfo(
+                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginB"
+            ),
+        },
+        variants={vdesc.hexdigest: vdesc},
+    )
     if expected:
         assert check_variant_supported(variant_info=variant_json) == vdesc
     else:
@@ -822,7 +814,7 @@ def test_make_variant_dist_info_really_invalid_build_plugin() -> None:
     ],
 )
 def test_builtin_provider(provider: str, function: str) -> None:
-    variants_json = VariantsJson(
+    variants_json = VariantInfo.from_json_data(
         {
             VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
             VARIANT_INFO_DEFAULT_PRIO_KEY: {
