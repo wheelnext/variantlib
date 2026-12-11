@@ -109,18 +109,6 @@ class VariantsJson(VariantInfo):
                 provider_info.builtin,
             )
 
-    def _priorities_to_json(self) -> Generator[tuple[str, Any]]:
-        yield (VARIANT_INFO_NAMESPACE_KEY, self.namespace_priorities)
-
-    def _providers_dict(
-        self,
-    ) -> dict[str, dict[str, str | list[str] | dict[str, list[str]] | bool]]:
-        """Get a dictionary of providers in a format suitable for JSON serialization"""
-        return {
-            namespace: dict(self._provider_info_to_json(provider_info))
-            for namespace, provider_info in self.providers.items()
-        }
-
     def to_str(self) -> str:
         """Serialize variants.json as a JSON string"""
 
@@ -128,8 +116,13 @@ class VariantsJson(VariantInfo):
 
         data: dict[str, Any] = {
             VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
-            VARIANT_INFO_DEFAULT_PRIO_KEY: dict(self._priorities_to_json()),
-            VARIANT_INFO_PROVIDER_DATA_KEY: self._providers_dict(),
+            VARIANT_INFO_DEFAULT_PRIO_KEY: {
+                VARIANT_INFO_NAMESPACE_KEY: self.namespace_priorities
+            },
+            VARIANT_INFO_PROVIDER_DATA_KEY: {
+                namespace: dict(self._provider_info_to_json(provider_info))
+                for namespace, provider_info in self.providers.items()
+            },
             VARIANT_INFO_VARIANT_DATA_KEY: {
                 vhash: vdesc.to_dict() for vhash, vdesc in self.variants.items()
             },
