@@ -5,15 +5,11 @@ import logging
 import pathlib
 import zipfile
 from collections import defaultdict
-from typing import TYPE_CHECKING
 
 from variantlib import __package_name__
 from variantlib.constants import VALIDATION_WHEEL_NAME_REGEX, VARIANT_DIST_INFO_FILENAME
 from variantlib.errors import ValidationError
-from variantlib.variant_dist_info import VariantDistInfo
-
-if TYPE_CHECKING:
-    from variantlib.models.variant_info import VariantInfo
+from variantlib.models.variant_info import VariantInfo
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +72,9 @@ def generate_index_json(args: list[str]) -> None:
                         and components[0].endswith(".dist-info")
                         and components[1] == VARIANT_DIST_INFO_FILENAME
                     ):
-                        variant_dist_info = VariantDistInfo(zip_file.read(name), vlabel)
+                        variant_dist_info = VariantInfo.from_json_str(
+                            zip_file.read(name), require_one_variant=vlabel
+                        )
                         break
                 else:
                     logger.warning(

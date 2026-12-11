@@ -711,6 +711,11 @@ def test_make_variant_dist_info_expand_aot_plugin_properties(
         == expected
     )
 
+    # make sure the original VariantInfo wasn't modified
+    if not install_time:
+        assert vinfo.providers["aot_plugin"].build_requires == ["variantlib"]
+        assert vinfo.providers["aot_plugin"].plugin_api == plugin_api
+
 
 def test_make_variant_dist_info_invalid_aot_plugin_property() -> None:
     vdesc = VariantDescription(
