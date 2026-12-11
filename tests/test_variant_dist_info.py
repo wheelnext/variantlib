@@ -32,7 +32,9 @@ VARIANT_JSON = {
 def variant_info_wrapper(
     json_str: str | bytes, expected_label: str | None = None
 ) -> VariantInfo:
-    return VariantInfo.from_json_str(json_str, require_one_variant=True)
+    return VariantInfo.from_json_str(
+        json_str, require_one_variant=True if expected_label is None else expected_label
+    )
 
 
 @pytest.fixture(

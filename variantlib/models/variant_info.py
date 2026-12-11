@@ -199,7 +199,9 @@ class VariantInfo:
 
     @classmethod
     def from_json_data(
-        cls: type[Self], json_data: VariantsJsonDict, require_one_variant: bool = False
+        cls: type[Self],
+        json_data: VariantsJsonDict,
+        require_one_variant: bool | str = False,
     ) -> Self:
         """
         Init from JSON data.
@@ -212,24 +214,32 @@ class VariantInfo:
                                     ``*.dist-info/variant.json``. If ``True`` and the
                                     condition does not hold, a
                                     :class:`variantlib.errors.ValidationError` is
-                                    raised.
+                                    raised. A label can be passed instead, in which case
+                                    a specific label is required.
         """
 
         validator = KeyTrackingValidator(None, json_data)
         ret = cls()
         ret._process_common(validator, build_requires_allowed=False)
 
-        if require_one_variant:
+        if require_one_variant is not False:
             if len(ret.variants) != 1:
                 raise ValidationError(
                     f"{len(ret.variants)} variants found, expected exactly one"
+                )
+            if require_one_variant not in (True, ret.variant_label):
+                raise ValidationError(
+                    f"Variant label {ret.variant_label} found, "
+                    f"expected {require_one_variant}"
                 )
 
         return ret
 
     @classmethod
     def from_json_str(
-        cls: type[Self], json_str: bytes | str, require_one_variant: bool = False
+        cls: type[Self],
+        json_str: bytes | str,
+        require_one_variant: bool | str = False,
     ) -> Self:
         """
         Init from JSON string.
@@ -240,7 +250,8 @@ class VariantInfo:
                                     ``*.dist-info/variant.json``. If ``True`` and the
                                     condition does not hold, a
                                     :class:`variantlib.errors.ValidationError` is
-                                    raised.
+                                    raised. A label can be passed instead, in which case
+                                    a specific label is required.
         """
 
         return cls.from_json_data(
