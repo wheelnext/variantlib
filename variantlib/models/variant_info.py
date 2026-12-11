@@ -196,6 +196,21 @@ class VariantInfo:
         with path.open("rb") as f:
             return cls.from_pyproject_toml_data(tomllib.load(f))
 
+    @classmethod
+    def from_json_data(cls: type[Self], json_data: dict[str, Any]) -> Self:
+        """
+        Init from JSON data.
+
+        :param json_data: A dictionary of ``variant.json`` or ``*-variants.json``
+                          contents, as read by :func:`json.load()` or a compatible
+                          function.
+        """
+
+        validator = KeyTrackingValidator(None, json_data)
+        ret = cls()
+        ret._process_common(validator, build_requires_allowed=False)
+        return ret
+
     def copy_as_kwargs(self) -> dict[str, Any]:
         """
         Return a copy of the variant metadata, excluding variants, as a dictionary.
