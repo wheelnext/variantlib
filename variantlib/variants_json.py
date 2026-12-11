@@ -14,18 +14,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from variantlib._internal.validators.keytracking import KeyTrackingValidator
-from variantlib.constants import (
-    VARIANT_INFO_DEFAULT_PRIO_KEY,
-    VARIANT_INFO_NAMESPACE_KEY,
-    VARIANT_INFO_PROVIDER_DATA_KEY,
-    VARIANT_INFO_VARIANT_DATA_KEY,
-    VariantsJsonDict,
-)
-from variantlib.errors import ValidationError
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from typing import Self
+    from variantlib.constants import (
+        VariantsJsonDict,
+    )
 
 __all__ = [
     "VariantsJson",
@@ -74,58 +68,6 @@ class VariantsJson(VariantInfo):
         """Serialize variants.json as a JSON string"""
         data = self._to_dict(allow_build_requires=False)
         return json.dumps(data, indent=4, sort_keys=True)
-
-    def merge(self, variant_dist_info: Self) -> None:
-        """
-        Merge the variant metadata from another variant wheel.
-
-        Combine the metadata from ``variant_dist_info`` into this object, following the
-        algorithm specified in :pep:`850`.
-
-        :param variant_dist_info: Variant metadata to merge.
-        :raises: - :class:`variantlib.errors.ValidationError` when metadata is
-                   inconsistent (and therefore cannot be merged).
-        """
-
-        # Merge the variant properties
-        for label, properties in variant_dist_info.variants.items():
-            if (old_properties := self.variants.get(label)) is None:
-                self.variants[label] = properties
-            elif old_properties != properties:
-                raise ValidationError(
-                    f"Inconsistency in {VARIANT_INFO_VARIANT_DATA_KEY}.{label}. "
-                    f"Expected: { {x.to_str() for x in old_properties.properties}!r} , "
-                    f"found: { {x.to_str() for x in properties.properties}!r}"
-                )
-        self.variants.update(variant_dist_info.variants)
-
-        # Merge namespace priorities
-        # Both lists should start with the same values, the longer one
-        # is the result
-        namespace_priorities = sorted(
-            (self.namespace_priorities, variant_dist_info.namespace_priorities), key=len
-        )
-        if (
-            namespace_priorities[0]
-            != namespace_priorities[1][: len(namespace_priorities[0])]
-        ):
-            raise ValidationError(
-                f"Inconsistency in {VARIANT_INFO_DEFAULT_PRIO_KEY}."
-                f"{VARIANT_INFO_NAMESPACE_KEY} when merging variants. "
-                f"Unable to merge: {namespace_priorities!r}"
-            )
-        self.namespace_priorities = namespace_priorities[1]
-
-        for namespace, provider_info in variant_dist_info.providers.items():
-            if (old_provider_info := self.providers.get(namespace)) is None:
-                # If provider not yet specified, just copy it
-                self.providers[namespace] = provider_info
-            # Otherwise, verify consistency
-            elif provider_info != old_provider_info:
-                raise ValidationError(
-                    f"Inconsistency in {VARIANT_INFO_PROVIDER_DATA_KEY}.{namespace}. "
-                    f"Expected: {old_provider_info!r}, found: {provider_info!r}"
-                )
 
     def _process(self, variant_table: VariantsJsonDict) -> None:
         validator = KeyTrackingValidator(None, variant_table)
