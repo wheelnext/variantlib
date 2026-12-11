@@ -17,24 +17,15 @@ from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.constants import (
     VARIANT_INFO_DEFAULT_PRIO_KEY,
     VARIANT_INFO_NAMESPACE_KEY,
-    VARIANT_INFO_PROVIDER_BUILTIN_KEY,
     VARIANT_INFO_PROVIDER_DATA_KEY,
-    VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY,
-    VARIANT_INFO_PROVIDER_OPTIONAL_KEY,
-    VARIANT_INFO_PROVIDER_PLUGIN_API_KEY,
-    VARIANT_INFO_PROVIDER_REQUIRES_KEY,
-    VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
-    VARIANT_INFO_SCHEMA_KEY,
-    VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
     VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
-from variantlib.models.variant_info import ProviderInfo, VariantInfo
+from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
-    from typing import Any, Self
+    from typing import Self
 
 __all__ = [
     "VariantsJson",
@@ -79,55 +70,9 @@ class VariantsJson(VariantInfo):
 
         self._process(variants_json)
 
-    @staticmethod
-    def _provider_info_to_json(
-        provider_info: ProviderInfo,
-    ) -> Generator[tuple[str, str | list[str] | dict[str, list[str]] | bool]]:
-        if provider_info.requires:
-            yield (VARIANT_INFO_PROVIDER_REQUIRES_KEY, provider_info.requires)
-        if provider_info.optional:
-            yield (VARIANT_INFO_PROVIDER_OPTIONAL_KEY, provider_info.optional)
-        if provider_info.plugin_api is not None:
-            yield (VARIANT_INFO_PROVIDER_PLUGIN_API_KEY, provider_info.plugin_api)
-        if provider_info.static_properties:
-            yield (
-                VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
-                provider_info.static_properties,
-            )
-        if provider_info.feature_order:
-            yield (
-                VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY,
-                provider_info.feature_order,
-            )
-        if provider_info.build_requires:
-            raise ValidationError(
-                "Providers with build_requires cannot be exported to JSON"
-            )
-        if provider_info.builtin:
-            yield (
-                VARIANT_INFO_PROVIDER_BUILTIN_KEY,
-                provider_info.builtin,
-            )
-
     def to_str(self) -> str:
         """Serialize variants.json as a JSON string"""
-
-        assert all(label == vdesc.label for label, vdesc in self.variants.items())
-
-        data: dict[str, Any] = {
-            VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
-            VARIANT_INFO_DEFAULT_PRIO_KEY: {
-                VARIANT_INFO_NAMESPACE_KEY: self.namespace_priorities
-            },
-            VARIANT_INFO_PROVIDER_DATA_KEY: {
-                namespace: dict(self._provider_info_to_json(provider_info))
-                for namespace, provider_info in self.providers.items()
-            },
-            VARIANT_INFO_VARIANT_DATA_KEY: {
-                vhash: vdesc.to_dict() for vhash, vdesc in self.variants.items()
-            },
-        }
-
+        data = self._to_dict(allow_build_requires=False)
         return json.dumps(data, indent=4, sort_keys=True)
 
     def merge(self, variant_dist_info: Self) -> None:
