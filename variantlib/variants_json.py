@@ -37,6 +37,9 @@ class VariantsJson(VariantInfo):
 
     This class implements the :class:`variantlib.models.variant_info.VariantInfo`
     protocol.
+
+    .. deprecated:: 0.2.4
+       Use :func:`variantlib.models.variant_info.VariantInfo.from_json_data()`.
     """
 
     def __init__(self, variants_json: VariantsJsonDict | VariantInfo) -> None:
