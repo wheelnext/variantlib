@@ -35,8 +35,12 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_PLUGIN_API_KEY,
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
     VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
+    VARIANT_INFO_SCHEMA_KEY,
+    VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
+    ProviderPluginJsonDict,
     VariantInfoJsonDict,
+    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription
@@ -126,6 +130,31 @@ class ProviderInfo:
         if self.plugin_api is not None:
             return self.plugin_api
         return plugin_api_from_requires(requires)
+
+    def _to_dict(
+        self,
+        allow_build_requires: bool = True,
+    ) -> ProviderPluginJsonDict:
+        ret: ProviderPluginJsonDict = {}
+        if self.requires:
+            ret[VARIANT_INFO_PROVIDER_REQUIRES_KEY] = self.requires
+        if self.optional:
+            ret[VARIANT_INFO_PROVIDER_OPTIONAL_KEY] = self.optional
+        if self.plugin_api is not None:
+            ret[VARIANT_INFO_PROVIDER_PLUGIN_API_KEY] = self.plugin_api
+        if self.static_properties:
+            ret[VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY] = self.static_properties
+        if self.feature_order:
+            ret[VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY] = self.feature_order
+        if self.build_requires:
+            if not allow_build_requires:
+                raise ValidationError(
+                    "Providers with build_requires cannot be exported to JSON"
+                )
+            ret[VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY] = self.build_requires
+        if self.builtin:
+            ret[VARIANT_INFO_PROVIDER_BUILTIN_KEY] = self.builtin
+        return ret
 
 
 @dataclass
@@ -447,3 +476,24 @@ class VariantInfo:
                 f"{all_providers_key} must list providers for all variants "
                 f"listed in {variant_data_key}; missing: {missing_providers}"
             )
+        assert all(label == vdesc.label for label, vdesc in self.variants.items())
+
+    def _to_dict(
+        self,
+        allow_build_requires: bool = True,
+    ) -> VariantsJsonDict:
+        return {
+            VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
+            VARIANT_INFO_DEFAULT_PRIO_KEY: {
+                VARIANT_INFO_NAMESPACE_KEY: self.namespace_priorities
+            },
+            VARIANT_INFO_PROVIDER_DATA_KEY: {
+                namespace: provider_info._to_dict(  # noqa: SLF001
+                    allow_build_requires=allow_build_requires
+                )
+                for namespace, provider_info in self.providers.items()
+            },
+            VARIANT_INFO_VARIANT_DATA_KEY: {
+                vhash: vdesc.to_dict() for vhash, vdesc in self.variants.items()
+            },
+        }
