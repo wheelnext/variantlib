@@ -605,3 +605,44 @@ class VariantInfo:
                     f"Inconsistency in {VARIANT_INFO_PROVIDER_DATA_KEY}.{namespace}. "
                     f"Expected: {old_provider_info!r}, found: {provider_info!r}"
                 )
+
+    @property
+    def variant_label(self) -> str:
+        """
+        The label for the only variant in :attr:`variants`.
+
+        Accessing this property is only valid when there is exactly one variant defined
+        in the metadata. Setting it will update the label in :attr:`variant_desc`.
+        """
+
+        if len(self.variants) != 1:
+            raise ValidationError(
+                f"{len(self.variants)} variants found, expected exactly one"
+            )
+        return next(iter(self.variants.keys()))
+
+    @variant_label.setter
+    def variant_label(self, new_label: str) -> None:
+        self.variant_desc = VariantDescription(
+            self.variant_desc.properties, label=new_label
+        )
+        self.variants = {new_label: self.variant_desc}
+
+    @property
+    def variant_desc(self) -> VariantDescription:
+        """
+        The description (properties) for the only variant in :attr:`variants`.
+
+        Getting this property is only valid when there is exactly one variant defined
+        in the metadata. Setting it will replace the current value of :attr:`variants`.
+        """
+
+        if len(self.variants) != 1:
+            raise ValidationError(
+                f"{len(self.variants)} variants found, expected exactly one"
+            )
+        return next(iter(self.variants.values()))
+
+    @variant_desc.setter
+    def variant_desc(self, new_desc: VariantDescription) -> None:
+        self.variants = {new_desc.label: new_desc}

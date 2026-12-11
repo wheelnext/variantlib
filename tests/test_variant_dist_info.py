@@ -29,10 +29,16 @@ VARIANT_JSON = {
 }
 
 
+def variant_info_wrapper(
+    json_str: str | bytes, expected_label: str | None = None
+) -> VariantInfo:
+    return VariantInfo.from_json_str(json_str, require_one_variant=True)
+
+
 @pytest.fixture(
     params=[
         VariantDistInfo,
-        lambda json_str: VariantInfo.from_json_str(json_str, require_one_variant=True),
+        variant_info_wrapper,
     ]
 )
 def variant_json_cls(request):
@@ -41,13 +47,15 @@ def variant_json_cls(request):
 
 @pytest.mark.parametrize("json_type", [str, bytes])
 @pytest.mark.parametrize("expected_label", [None, "test"])
-def test_variant_dist_info(json_type: type, expected_label: str | None) -> None:
+def test_variant_dist_info(
+    variant_json_cls, json_type: type, expected_label: str | None
+) -> None:
     vjson_str = (
         json.dumps(VARIANT_JSON)
         if json_type is str
         else json.dumps(VARIANT_JSON).encode()
     )
-    variant_dist_info = VariantDistInfo(vjson_str, expected_label=expected_label)
+    variant_dist_info = variant_json_cls(vjson_str, expected_label=expected_label)
     assert variant_dist_info.namespace_priorities == ["ns"]
     assert variant_dist_info.providers == {"ns": ProviderInfo(requires=["ns-pkg"])}
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="test")
@@ -57,9 +65,11 @@ def test_variant_dist_info(json_type: type, expected_label: str | None) -> None:
 
 
 @pytest.mark.parametrize("expected_label", [None, "fancy1"])
-def test_variant_dist_info_custom_label(expected_label: str | None) -> None:
+def test_variant_dist_info_custom_label(
+    variant_json_cls, expected_label: str | None
+) -> None:
     vjson_str = json.dumps(VARIANT_JSON).replace("test", "fancy1")
-    variant_dist_info = VariantDistInfo(vjson_str, expected_label=expected_label)
+    variant_dist_info = variant_json_cls(vjson_str, expected_label=expected_label)
     assert variant_dist_info.namespace_priorities == ["ns"]
     assert variant_dist_info.providers == {"ns": ProviderInfo(requires=["ns-pkg"])}
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="fancy1")
@@ -82,11 +92,15 @@ def test_variant_dist_info_multiple_variants(
         variant_json_cls(json_file.read_text())
 
 
-def test_new_variant_dist_info() -> None:
+def test_new_variant_dist_info(variant_json_cls) -> None:
     variant_info = VariantInfo(
         namespace_priorities=["ns"], providers={"ns": ProviderInfo(requires=["ns-pkg"])}
     )
-    variant_dist_info = VariantDistInfo(variant_info)
+    variant_dist_info = (
+        VariantDistInfo(variant_info)
+        if variant_json_cls is VariantDistInfo
+        else variant_info
+    )
     vdesc = VariantDescription([VariantProperty("ns", "f", "v")], label="a")
     variant_dist_info.variant_desc = vdesc
     assert variant_dist_info.namespace_priorities == variant_info.namespace_priorities
