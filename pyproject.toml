@@ -32,7 +32,11 @@ cli = [
 ]
 
 [dependency-groups]
+doc = [
+    "sphinx",
+]
 dev = [
+    { include-group = "doc" },
     { include-group = "test" },
     "check-manifest",
     # Pre Commit Hooks
