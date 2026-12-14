@@ -1,0 +1,56 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "doc/**"
+      - "variantlib/**"
+  pull_request:
+    paths:
+      - "doc/**"
+      - "variantlib/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.15"
+
+      - name: Install the doc dependencies
+        run: |
+          uv sync --dev --group=doc
+
+      - name: Build documentation
+        run: |
+          make -C doc html
+
+      - uses: readthedocs/upload-action@v1
+        with:
+          token: ${{ secrets.READTHEDOCS_TOKEN }}
+          project-slug: variantlib
+          html: doc/_build/html
+
+      - name: Leave a comment
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment --create-if-none=true --edit-last=true ${{ github.event.pull_request.number }} --body "Doc preview: https://variantlib--${{ github.event.pull_request.number }}.org.readthedocs.build/en/${{ github.event.pull_request.number }}/"
