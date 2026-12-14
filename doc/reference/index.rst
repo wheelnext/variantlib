@@ -6,9 +6,8 @@ Reference
    :caption: Contents:
 
    api
-   variants_json
-   variant_dist_info
-   pyproject_toml
    errors
-   models/index
+   models/provider
+   models/variant_info
+   models/variant
    protocols
