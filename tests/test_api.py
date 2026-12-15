@@ -610,50 +610,62 @@ def test_make_variant_dist_info_invalid_label():
 
 
 def test_get_variant_label() -> None:
-    assert get_variant_label(VariantDescription()) == NULL_VARIANT_LABEL
-    assert (
-        get_variant_label(VariantDescription(), NULL_VARIANT_LABEL)
-        == NULL_VARIANT_LABEL
-    )
-
-    assert (
-        get_variant_label(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo"), "foo"
+    warn_ctx = pytest.warns(DeprecationWarning, match="get_variant_label")
+    with warn_ctx:
+        assert get_variant_label(VariantDescription()) == NULL_VARIANT_LABEL
+    with warn_ctx:
+        assert (
+            get_variant_label(VariantDescription(), NULL_VARIANT_LABEL)
+            == NULL_VARIANT_LABEL
         )
-        == "foo"
-    )
-    assert (
-        get_variant_label(
-            VariantDescription(
-                [VariantProperty("a", "b", "c"), VariantProperty("d", "e", "f")],
-                label="foo",
-            ),
-            "foo",
+    with warn_ctx:
+        assert (
+            get_variant_label(
+                VariantDescription([VariantProperty("a", "b", "c")], label="foo"), "foo"
+            )
+            == "foo"
         )
-        == "foo"
-    )
+    with warn_ctx:
+        assert (
+            get_variant_label(
+                VariantDescription(
+                    [VariantProperty("a", "b", "c"), VariantProperty("d", "e", "f")],
+                    label="foo",
+                ),
+                "foo",
+            )
+            == "foo"
+        )
 
-    with pytest.raises(
-        ValidationError,
-        match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+        ),
+        warn_ctx,
     ):
-        get_variant_label(VariantDescription([], label="foo"), "foo")
-    with pytest.raises(
-        ValidationError,
-        match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
+        get_variant_label(VariantDescription([]), "foo")
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null "
+            r"variant",
+        ),
+        warn_ctx,
     ):
         get_variant_label(
-            VariantDescription(
-                [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
-            ),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             NULL_VARIANT_LABEL,
         )
-    with pytest.raises(
-        ValidationError,
-        match=("Value `foo/bar` must match regex"),
+    with (
+        pytest.raises(
+            ValidationError,
+            match=("Invalid variant label: 'foo/bar'"),
+        ),
+        warn_ctx,
     ):
         get_variant_label(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             "foo/bar",
         )
 
