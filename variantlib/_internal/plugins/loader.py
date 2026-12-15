@@ -16,10 +16,10 @@ from typing import TYPE_CHECKING, Self, cast
 
 from packaging.markers import default_environment
 
+from variantlib._internal.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib._internal.validators.base import validate_matches_re
 from variantlib.constants import VALIDATION_PROVIDER_PLUGIN_API_REGEX
 from variantlib.errors import NoPluginFoundError, PluginError
-from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 
 if TYPE_CHECKING:
     from types import TracebackType

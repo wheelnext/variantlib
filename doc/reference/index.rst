@@ -7,7 +7,6 @@ Reference
 
    api
    errors
-   models/provider
    models/variant_info
    models/variant
    protocols

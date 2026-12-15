@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import pytest
 from build.env import DefaultIsolatedEnv
 
+from variantlib._internal.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib._internal.plugins.loader import (
     BasePluginLoader,
     DictPluginLoader,
@@ -25,7 +26,6 @@ from variantlib.constants import (
     VARIANT_INFO_VARIANT_DATA_KEY,
 )
 from variantlib.errors import PluginError, ValidationError
-from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
 from variantlib.protocols import PluginType, VariantFeatureConfigType, VariantNamespace
 

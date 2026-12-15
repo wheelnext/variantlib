@@ -6,7 +6,7 @@ import pytest
 
 from tests import mocked_plugin_as_module
 from tests.mocked_plugins import MockedPluginA, MockedPluginC, MyVariantFeatureConfig
-from variantlib.models.provider import VariantFeatureConfig
+from variantlib._internal.models.provider import VariantFeatureConfig
 from variantlib.protocols import PluginType, VariantFeatureConfigType
 
 if TYPE_CHECKING:

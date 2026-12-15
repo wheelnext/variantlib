@@ -14,6 +14,8 @@ from trycast import trycast
 
 from tests.test_pyproject_toml import PYPROJECT_TOML
 from tests.utils import get_combinations
+from variantlib._internal.models import provider as pconfig
+from variantlib._internal.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.api import (
     check_variant_supported,
     get_variant_environment_dict,
@@ -44,9 +46,7 @@ from variantlib.constants import (
     VariantsJsonDict,
 )
 from variantlib.errors import PluginError, ValidationError
-from variantlib.models import provider as pconfig
 from variantlib.models import variant as vconfig
-from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant import (
     VariantDescription,
     VariantFeature,

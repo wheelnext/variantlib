@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import namedtuple
 from dataclasses import dataclass
 
-from variantlib.models.provider import VariantFeatureConfig
+from variantlib._internal.models.provider import VariantFeatureConfig
 from variantlib.protocols import PluginType, VariantFeatureConfigType
 
 
