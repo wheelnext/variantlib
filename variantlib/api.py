@@ -327,14 +327,14 @@ def make_variant_dist_info(
     variant_info = (
         copy.deepcopy(variant_info) if variant_info is not None else VariantInfo()
     )
-    variant_info.variant_desc = vdesc
+    variant_info.variant_desc = copy.deepcopy(vdesc)
     if variant_label is not None:
         warnings.warn(
             "Passing variant_label is deprecated, provide VariantDescription() "
             "with label instead",
             stacklevel=2,
         )
-    variant_info.variant_label = get_variant_label(vdesc, variant_label)
+        variant_info.variant_label = variant_label
 
     build_namespaces = {
         ns
