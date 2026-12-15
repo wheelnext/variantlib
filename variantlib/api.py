@@ -324,9 +324,7 @@ def make_variant_dist_info(
 
     # If we have been parsed VariantInfo, copy it.
     # If not, start with an empty class.
-    variant_info = (
-        copy.deepcopy(variant_info) if variant_info is not None else VariantInfo()
-    )
+    variant_info = copy.deepcopy(variant_info)
     variant_info.variant_desc = copy.deepcopy(vdesc)
     if variant_label is not None:
         warnings.warn(
