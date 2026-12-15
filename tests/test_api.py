@@ -214,7 +214,7 @@ def test_get_variants_by_priority_roundtrip_fuzz(
             for provider_cfg in configs
         },
         VARIANT_INFO_VARIANT_DATA_KEY: {
-            get_variant_label(vdesc): vdesc.to_dict() for vdesc in combinations
+            vdesc.label: vdesc.to_dict() for vdesc in combinations
         },
     }
 
