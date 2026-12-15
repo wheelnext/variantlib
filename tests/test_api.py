@@ -427,19 +427,25 @@ def test_make_variant_dist_info(
     )
     old_label = vdesc.label
 
-    assert (
-        json.loads(
-            make_variant_dist_info(
-                vdesc,
-                variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
-                if pyproject_toml is not None
-                else VariantInfo(),
-                variant_label=label if deprecated_label_param else None,
-                expand_aot_plugin_properties=False,
-            )
-        )
-        == expected
+    warn_context = (
+        pytest.warns(DeprecationWarning, match="variant_label")
+        if deprecated_label_param
+        else nullcontext()
     )
+    with warn_context:
+        assert (
+            json.loads(
+                make_variant_dist_info(
+                    vdesc,
+                    variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
+                    if pyproject_toml is not None
+                    else VariantInfo(),
+                    variant_label=label if deprecated_label_param else None,
+                    expand_aot_plugin_properties=False,
+                )
+            )
+            == expected
+        )
 
     # make sure we aren't modifying vdesc in place
     assert vdesc.label == old_label
@@ -566,30 +572,38 @@ def test_get_variant_environment_dict() -> None:
 
 
 def test_make_variant_dist_info_invalid_label():
-    with pytest.raises(
-        ValidationError,
-        match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
             VariantDescription([]), VariantInfo(), variant_label="foo"
         )
-    with pytest.raises(
-        ValidationError,
-        match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null "
+            r"variant",
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
-            VariantDescription(
-                [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
-            ),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             VariantInfo(),
             variant_label=NULL_VARIANT_LABEL,
         )
-    with pytest.raises(
-        ValidationError,
-        match=("Value `foo/bar` must match regex"),
+    with (
+        pytest.raises(
+            ValidationError,
+            match=("Value `foo/bar` must match regex"),
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             VariantInfo(),
             variant_label="foo/bar",
         )

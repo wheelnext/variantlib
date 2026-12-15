@@ -331,6 +331,7 @@ def make_variant_dist_info(
             "Passing variant_label is deprecated, provide VariantDescription() "
             "with label instead",
             stacklevel=2,
+            category=DeprecationWarning,
         )
         variant_info.variant_label = variant_label
 
