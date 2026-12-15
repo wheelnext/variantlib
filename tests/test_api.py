@@ -726,7 +726,6 @@ def test_make_variant_dist_info_expand_aot_plugin_properties(
             make_variant_dist_info(
                 vdesc,
                 variant_info=vinfo,
-                variant_label="test",
                 expand_aot_plugin_properties=True,
             )
         )
@@ -956,7 +955,6 @@ def test_make_variant_dist_info_expand_aot_plugin_properties_when_not_used() -> 
             make_variant_dist_info(
                 vdesc,
                 variant_info=vinfo,
-                variant_label="test",
                 expand_aot_plugin_properties=True,
             )
         )
