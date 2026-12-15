@@ -350,9 +350,11 @@ def test_validate_variant(optional: bool) -> None:
 
 @pytest.mark.parametrize("pyproject_toml", [None, PYPROJECT_TOML])
 @pytest.mark.parametrize("label", ["foo", "xy1.2"])
+@pytest.mark.parametrize("deprecated_label_param", [False, True])
 def test_make_variant_dist_info(
     pyproject_toml: dict[str, VariantsJsonDict] | None,
     label: str,
+    deprecated_label_param: bool,
 ) -> None:
     expected: VariantsJsonDict = {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
@@ -361,7 +363,7 @@ def test_make_variant_dist_info(
         },
         VARIANT_INFO_PROVIDER_DATA_KEY: {},
         VARIANT_INFO_VARIANT_DATA_KEY: {
-            label if label else "67fcaf38": {
+            label: {
                 "ns1": {
                     "f1": ["p1"],
                     "f2": ["p2"],
@@ -415,26 +417,32 @@ def test_make_variant_dist_info(
             },
         )
 
+    vdesc = VariantDescription(
+        [
+            VariantProperty("ns1", "f1", "p1"),
+            VariantProperty("ns1", "f2", "p2"),
+            VariantProperty("ns2", "f1", "p1"),
+        ],
+        label=label if not deprecated_label_param else "",
+    )
+    old_label = vdesc.label
+
     assert (
         json.loads(
             make_variant_dist_info(
-                VariantDescription(
-                    [
-                        VariantProperty("ns1", "f1", "p1"),
-                        VariantProperty("ns1", "f2", "p2"),
-                        VariantProperty("ns2", "f1", "p1"),
-                    ],
-                    label=label,
-                ),
+                vdesc,
                 variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
                 if pyproject_toml is not None
                 else VariantInfo(),
-                variant_label=label,
+                variant_label=label if deprecated_label_param else None,
                 expand_aot_plugin_properties=False,
             )
         )
         == expected
     )
+
+    # make sure we aren't modifying vdesc in place
+    assert vdesc.label == old_label
 
 
 @pytest.mark.parametrize(
