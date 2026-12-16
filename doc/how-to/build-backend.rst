@@ -1,0 +1,77 @@
+.. highlight:: python
+
+===============================================
+Implementing build backend support for variants
+===============================================
+
+PEP 517 API integration
+=======================
+
+:pep:`xxx` requires that variant wheels are never built by default. The recommended way
+to enable building them is to add a ``variant-label`` parameter to the :pep:`517` build
+backend hooks that can be used to request building a variant wheel with specific label.
+If that parameter is passed, variant support is enabled; otherwise, the build backend
+behaves as before.
+
+Of the build hooks:
+
+- ``get_requires_for_build_wheel()`` ought to be defined and include packages required
+  for variant provider plugin among the returned package list.
+- ``prepare_metadata_for_build_wheel()`` (if defined) ought to include the variant
+  metadata in the produced ``.dist-info`` directory.
+- ``build_wheel()`` ought to build the actual variant wheel.
+
+Other build hooks are not affected.
+
+
+Getting the required plugin packages
+====================================
+
+In order to get the plugin packages, the backend should:
+
+1. Load the variant metadata from ``pyproject.toml`` file.
+2. Find the requested label in the ``variants`` table.
+3. Look up the requirements for provider plugins used for the namespaces used for the
+   requested variant label.
+
+.. note::
+
+   Technically, the backend could return the requirements for all provider plugins,
+   irrespective of the variant requested. However, it is better to filter the list to
+   the providers actually used.
+
+An example implementation follows::
+
+    from __future__ import annotations
+
+    from pathlib import Path
+    from typing import TYPE_CHECKING
+
+    from variantlib.models.variant_info import VariantInfo
+
+    if TYPE_CHECKING:
+        from typing import Any
+
+
+    def get_requires_for_build_wheel(config_settings: dict[Any, Any]) -> list[str]:
+        requirements = []
+        # (add common requirements here, if necessary)
+
+        variant_label = config_settings.get("variant-label")
+        if variant_label is not None:
+            variant_metadata = VariantInfo.from_pyproject_toml_path(Path("pyproject.toml"))
+            variant = variant_metadata.get_variant_desc(variant_label)
+            if variant is None:
+                raise ValueError(f"No variant {variant_label!r} defined")
+            namespaces = {vprop.namespace for vprop in variant.properties}
+            requirements += variant_metadata.get_provider_requires(namespaces)
+
+        return requirements
+
+
+Preparing the variant metadata
+==============================
+
+
+Building the variant wheel
+==========================
