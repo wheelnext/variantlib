@@ -7,7 +7,6 @@ Variant property models
 .. autoclass:: VariantFeature
    :members:
 .. autoclass:: VariantProperty
-   :inherited-members:
    :members:
 .. autoclass:: VariantValidationResult
    :members:
@@ -118,10 +117,35 @@ class VariantFeature(BaseModel):
 
 
 @dataclass(frozen=True, order=True)
-class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-order]
+class VariantProperty(BaseModel):
     """
     A data class encompassing a specific variant property.
     """
+
+    #: Variant namespace
+    namespace: VariantNamespace = field(
+        metadata={
+            "validator": lambda val: validate_and(
+                [
+                    lambda v: validate_type(v, VariantNamespace),
+                    lambda v: validate_matches_re(v, VALIDATION_NAMESPACE_REGEX),  # pyright: ignore[reportArgumentType]
+                ],
+                value=val,
+            )
+        }
+    )
+    #: Variant feature name
+    feature: VariantFeatureName = field(
+        metadata={
+            "validator": lambda val: validate_and(
+                [
+                    lambda v: validate_type(v, VariantFeatureName),
+                    lambda v: validate_matches_re(v, VALIDATION_FEATURE_NAME_REGEX),  # pyright: ignore[reportArgumentType]
+                ],
+                value=val,
+            )
+        }
+    )
 
     #: Variant feature value
     value: VariantFeatureValue = field(
@@ -135,6 +159,11 @@ class VariantProperty(VariantFeature):  # ty: ignore[subclass-of-dataclass-with-
             )
         }
     )
+
+    @property
+    def feature_hash(self) -> int:
+        # match the hash of matching VariantFeature
+        return hash((VariantFeature, self.namespace, self.feature))
 
     @property
     def property_hash(self) -> int:
