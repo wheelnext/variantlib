@@ -1117,6 +1117,21 @@ wheels = [
 ]
 
 [[package]]
+name = "sphinx-codeautolink"
+version = "0.20.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "beautifulsoup4" },
+    { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
+    { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b2/73/8834a0494e23498864d1ed5d997ee9ace99dd09da8378e6f2f0362a4fcd9/sphinx_codeautolink-0.20.0.tar.gz", hash = "sha256:d135b4cc33d79f886df259b31b89d3d124cf2c66246f4a551b2a5a018cf7d638", size = 68282, upload-time = "2026-11-08T10:34:39.294Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/7c/fc6beb1e4a2d18ef11cc5e54f3176f9f7f2c0f154313e28462c77cb8059e/sphinx_codeautolink-0.20.0-py3-none-any.whl", hash = "sha256:185dcf5d00f6e983f3bb55fdfb5311e46c69e4e2e504581539216277473ee285", size = 37976, upload-time = "2026-11-08T10:34:37.769Z" },
+]
+
+[[package]]
 name = "sphinxcontrib-applehelp"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1286,6 +1301,7 @@ dev = [
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
     { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "sphinx-codeautolink" },
     { name = "tomlkit" },
     { name = "trycast" },
     { name = "ty" },
@@ -1295,6 +1311,7 @@ doc = [
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
     { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "sphinx-codeautolink" },
 ]
 test = [
     { name = "build" },
@@ -1338,6 +1355,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.7.0,<4.0.0" },
     { name = "ruff", specifier = ">=0.17,<0.18" },
     { name = "sphinx" },
+    { name = "sphinx-codeautolink" },
     { name = "tomlkit", specifier = ">=0.13,<0.14" },
     { name = "trycast", specifier = "==1.2.1" },
     { name = "ty", specifier = ">=1,<2" },
@@ -1345,6 +1363,7 @@ dev = [
 doc = [
     { name = "furo" },
     { name = "sphinx" },
+    { name = "sphinx-codeautolink" },
 ]
 test = [
     { name = "build", specifier = ">=1.2.0,<2" },
