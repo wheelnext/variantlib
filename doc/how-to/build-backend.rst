@@ -29,10 +29,14 @@ Getting the required plugin packages
 
 In order to get the plugin packages, the backend should:
 
-1. Load the variant metadata from ``pyproject.toml`` file.
-2. Find the requested label in the ``variants`` table.
+1. Load the variant metadata from ``pyproject.toml`` file (usually via
+   :meth:`variantlib.models.variant_info.VariantInfo.from_pyproject_toml_data()` or
+   alike).
+2. Find the requested label in the ``variants`` table (usually via
+   :meth:`variantlib.models.variant_info.VariantInfo.get_variant_desc()`).
 3. Look up the requirements for provider plugins used for the namespaces used for the
-   requested variant label.
+   requested variant label (usually via
+   :meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()`).
 
 .. note::
 
