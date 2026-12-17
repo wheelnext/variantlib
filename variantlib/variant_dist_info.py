@@ -36,7 +36,8 @@ class VariantDistInfo(VariantsJson):
 
     .. deprecated:: 0.2.4
        Use :func:`variantlib.models.variant_info.VariantInfo.from_json_data()`
-       or :func:`variantlib.models.variant_info.VariantInfo.from_json_str()`.
+       or :func:`variantlib.models.variant_info.VariantInfo.from_json_str()`,
+       with ``require_one_variant=...`` parameter.
     """
 
     def __init__(
