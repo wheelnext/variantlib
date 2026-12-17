@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from variantlib._internal.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.errors import ValidationError
-from variantlib.models.provider import ProviderConfig, VariantFeatureConfig
 from variantlib.models.variant import VariantProperty
 
 # ======================== VariantFeatureConfig ======================== #

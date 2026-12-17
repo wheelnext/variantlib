@@ -23,7 +23,7 @@ from variantlib.constants import (
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription, VariantProperty
-from variantlib.models.variant_info import ProviderInfo
+from variantlib.models.variant_info import ProviderInfo, VariantInfo
 from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
 
@@ -78,8 +78,13 @@ ns1 = {{f1 = ["v1", "v2"]}}
 PYPROJECT_TOML = tomllib.loads(TOML_DATA)
 
 
-def test_pyproject_toml() -> None:
-    pyproj = VariantPyProjectToml(PYPROJECT_TOML)
+@pytest.fixture(params=[VariantPyProjectToml, VariantInfo.from_pyproject_toml_data])
+def pyproject_toml_cls(request: pytest.FixtureRequest) -> type[VariantPyProjectToml]:
+    return request.param
+
+
+def test_pyproject_toml(pyproject_toml_cls) -> None:
+    pyproj = pyproject_toml_cls(PYPROJECT_TOML)
     assert pyproj.namespace_priorities == ["ns1", "ns2", "ns3", "ns4"]
     assert pyproj.providers == {
         "ns1": ProviderInfo(
@@ -120,8 +125,8 @@ def test_pyproject_toml() -> None:
     }
 
 
-def test_pyproject_toml_minimal() -> None:
-    pyproj = VariantPyProjectToml(tomllib.loads(TOML_DATA_MINIMAL))
+def test_pyproject_toml_minimal(pyproject_toml_cls) -> None:
+    pyproj = pyproject_toml_cls(tomllib.loads(TOML_DATA_MINIMAL))
     assert pyproj.namespace_priorities == ["ns1", "ns2", "ns3", "ns4"]
     assert pyproj.providers == {
         "ns1": ProviderInfo(
@@ -147,25 +152,25 @@ def test_pyproject_toml_minimal() -> None:
     assert pyproj.variants == {}
 
 
-def test_invalid_top_type() -> None:
+def test_invalid_top_type(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\: expected dict\[str, typing\.Any\], "
         r"got <class 'list'>",
     ):
-        VariantPyProjectToml({PYPROJECT_TOML_TOP_KEY: [123]})
+        pyproject_toml_cls({PYPROJECT_TOML_TOP_KEY: [123]})
 
 
 @pytest.mark.parametrize(
     "table", [VARIANT_INFO_DEFAULT_PRIO_KEY, VARIANT_INFO_PROVIDER_DATA_KEY]
 )
-def test_invalid_table_type(table: str) -> None:
+def test_invalid_table_type(pyproject_toml_cls, table: str) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{table}: expected dict\[str, "
         r"typing\.Any\], got <class 'list'>",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
@@ -181,13 +186,13 @@ def test_invalid_table_type(table: str) -> None:
         (VARIANT_INFO_NAMESPACE_KEY, r"list\[str\]"),
     ],
 )
-def test_invalid_priority_type(key: str, expected: str) -> None:
+def test_invalid_priority_type(pyproject_toml_cls, key: str, expected: str) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}\."
         rf"{key}: expected {expected}, got <class 'str'>",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {key: "frobnicate"}
@@ -206,24 +211,26 @@ def test_invalid_priority_type(key: str, expected: str) -> None:
         ),
     ],
 )
-def test_invalid_priority_value(key: str, value: Any, expected: str) -> None:
+def test_invalid_priority_value(
+    pyproject_toml_cls, key: str, value: Any, expected: str
+) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}\."
         rf"{key}{expected} must match regex",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {PYPROJECT_TOML_TOP_KEY: {VARIANT_INFO_DEFAULT_PRIO_KEY: {key: value}}}
         )
 
 
-def test_invalid_provider_namespace() -> None:
+def test_invalid_provider_namespace(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}"
         r"\[0\]: Value `invalid namespace` must match regex",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -235,13 +242,13 @@ def test_invalid_provider_namespace() -> None:
         )
 
 
-def test_invalid_provider_table_type() -> None:
+def test_invalid_provider_table_type(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\."
         r"ns: expected dict\[str, typing.Any\], got <class 'list'>",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -260,13 +267,15 @@ def test_invalid_provider_table_type() -> None:
         (VARIANT_INFO_PROVIDER_PLUGIN_API_KEY, r"<class 'str'>"),
     ],
 )
-def test_invalid_provider_data_type(key: str, expected: str) -> None:
+def test_invalid_provider_data_type(
+    pyproject_toml_cls, key: str, expected: str
+) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns\."
         rf"{key}: expected {expected}, got <class 'int'>",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -278,13 +287,13 @@ def test_invalid_provider_data_type(key: str, expected: str) -> None:
         )
 
 
-def test_invalid_provider_requires() -> None:
+def test_invalid_provider_requires(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns\."
         rf"{VARIANT_INFO_PROVIDER_REQUIRES_KEY}\[1\]: Value `` must match regex",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -303,14 +312,14 @@ def test_invalid_provider_requires() -> None:
         )
 
 
-def test_invalid_provider_plugin_api() -> None:
+def test_invalid_provider_plugin_api(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns\."
         rf"{VARIANT_INFO_PROVIDER_PLUGIN_API_KEY}: Value `foo:bar:baz` must match "
         r"regex",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -324,7 +333,7 @@ def test_invalid_provider_plugin_api() -> None:
         )
 
 
-def test_missing_namespace_priority() -> None:
+def test_missing_namespace_priority(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}\."
@@ -332,7 +341,7 @@ def test_missing_namespace_priority() -> None:
         rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY} "
         r"keys; currently: \{'foo'\} vs\.",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -353,7 +362,7 @@ def test_missing_namespace_priority() -> None:
         )
 
 
-def test_missing_namespace_provider() -> None:
+def test_missing_namespace_provider(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}\."
@@ -361,7 +370,7 @@ def test_missing_namespace_provider() -> None:
         rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY} "
         r"keys; currently: \{'ns'\} vs\. set\(\)",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["ns"]}
@@ -370,13 +379,13 @@ def test_missing_namespace_provider() -> None:
         )
 
 
-def test_extra_default_priority_key() -> None:
+def test_extra_default_priority_key(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}: "
         r"unexpected subkeys: \{'foo'\}",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -388,13 +397,13 @@ def test_extra_default_priority_key() -> None:
         )
 
 
-def test_extra_provider_data_key() -> None:
+def test_extra_provider_data_key(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\."
         r"ns: unexpected subkeys: \{'foo'\}",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["ns"]},
@@ -411,8 +420,10 @@ def test_extra_provider_data_key() -> None:
 
 
 @pytest.mark.parametrize("cls", [VariantPyProjectToml, VariantsJson])
-def test_conversion(cls: type[VariantPyProjectToml | VariantsJson]) -> None:
-    pyproj = VariantPyProjectToml(PYPROJECT_TOML)
+def test_conversion(
+    pyproject_toml_cls, cls: type[VariantPyProjectToml | VariantsJson]
+) -> None:
+    pyproj = pyproject_toml_cls(PYPROJECT_TOML)
     converted = cls(pyproj)
 
     # Mangle the original to ensure everything was copied
@@ -448,8 +459,8 @@ def test_conversion(cls: type[VariantPyProjectToml | VariantsJson]) -> None:
         assert converted.variants == {}
 
 
-def test_get_provider_requires() -> None:
-    pyproj = VariantPyProjectToml(PYPROJECT_TOML)
+def test_get_provider_requires(pyproject_toml_cls) -> None:
+    pyproj = pyproject_toml_cls(PYPROJECT_TOML)
     assert pyproj.get_provider_requires() == {
         "ns1-provider >= 1.2.3",
         "ns2_provider; python_version >= '3.11'",
@@ -470,8 +481,8 @@ def test_get_provider_requires() -> None:
         pyproj.get_provider_requires({"no_ns"})
 
 
-def test_no_plugin_api() -> None:
-    pyproject_toml = VariantPyProjectToml(
+def test_no_plugin_api(pyproject_toml_cls) -> None:
+    pyproject_toml = pyproject_toml_cls(
         {
             PYPROJECT_TOML_TOP_KEY: {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["ns"]},
@@ -489,8 +500,8 @@ def test_no_plugin_api() -> None:
     assert pyproject_toml.providers["ns"].object_reference == "my_plugin"
 
 
-def test_static_properties_one_feature() -> None:
-    VariantPyProjectToml(
+def test_static_properties_one_feature(pyproject_toml_cls) -> None:
+    pyproject_toml_cls(
         {
             PYPROJECT_TOML_TOP_KEY: {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["ns"]},
@@ -504,7 +515,7 @@ def test_static_properties_one_feature() -> None:
     )
 
 
-def test_static_properties_missing_priorities() -> None:
+def test_static_properties_missing_priorities(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns: "
@@ -512,7 +523,7 @@ def test_static_properties_missing_priorities() -> None:
         rf"used in {VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY}; {{f1}} specified "
         r"while {f1, f2} expected",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -552,6 +563,7 @@ PROVIDER_TEST_VALUES: dict[
     ],
 )
 def test_mutually_exclusive_keys(
+    pyproject_toml_cls,
     keys: tuple[
         Literal["requires", "build-requires", "static-properties", "builtin"], ...
     ],
@@ -564,7 +576,7 @@ def test_mutually_exclusive_keys(
         rf"{VARIANT_INFO_PROVIDER_BUILTIN_KEY} or "
         rf"{VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY} must be specified",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -583,6 +595,7 @@ def test_mutually_exclusive_keys(
     [VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY, VARIANT_INFO_PROVIDER_BUILTIN_KEY],
 )
 def test_unexpected_plugin_api(
+    pyproject_toml_cls,
     key: Literal["requires", "build-requires", "static-properties", "builtin"],
 ) -> None:
     with pytest.raises(
@@ -592,7 +605,7 @@ def test_unexpected_plugin_api(
         rf"{VARIANT_INFO_PROVIDER_REQUIRES_KEY} or "
         rf"{VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY}",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -613,14 +626,14 @@ def test_unexpected_plugin_api(
     "requires_key",
     [VARIANT_INFO_PROVIDER_REQUIRES_KEY, VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY],
 )
-def test_requires_and_feature_order(requires_key: str) -> None:
+def test_requires_and_feature_order(pyproject_toml_cls, requires_key: str) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns: "
         rf"{VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY} is valid only with "
         rf"{VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY}",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -637,17 +650,17 @@ def test_requires_and_feature_order(requires_key: str) -> None:
         )
 
 
-def test_no_namespaces() -> None:
+def test_no_namespaces(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_DEFAULT_PRIO_KEY}\."
         rf"{VARIANT_INFO_NAMESPACE_KEY}: List must not be empty",
     ):
-        VariantPyProjectToml({PYPROJECT_TOML_TOP_KEY: {}})
+        pyproject_toml_cls({PYPROJECT_TOML_TOP_KEY: {}})
 
 
-def test_get_variant_desc() -> None:
-    pyproj = VariantPyProjectToml(PYPROJECT_TOML)
+def test_get_variant_desc(pyproject_toml_cls) -> None:
+    pyproj = pyproject_toml_cls(PYPROJECT_TOML)
 
     assert pyproj.get_variant_desc(NULL_VARIANT_LABEL) == VariantDescription(
         [], NULL_VARIANT_LABEL
@@ -673,13 +686,13 @@ def test_get_variant_desc() -> None:
     "requires_key",
     [VARIANT_INFO_PROVIDER_REQUIRES_KEY, VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY],
 )
-def test_empty_requires(requires_key: str) -> None:
+def test_empty_requires(pyproject_toml_cls, requires_key: str) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns."
         rf"{requires_key}: List must not be empty",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -695,14 +708,14 @@ def test_empty_requires(requires_key: str) -> None:
         )
 
 
-def test_empty_static_properties() -> None:
+def test_empty_static_properties(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns."
         rf"{VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY}: "
         r"List must not be empty",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -718,13 +731,13 @@ def test_empty_static_properties() -> None:
         )
 
 
-def test_empty_feature_order() -> None:
+def test_empty_feature_order(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns."
         rf"{VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY}: List must not be empty",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -743,7 +756,7 @@ def test_empty_feature_order() -> None:
         )
 
 
-def test_invalid_feature_order() -> None:
+def test_invalid_feature_order(pyproject_toml_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{PYPROJECT_TOML_TOP_KEY}\.{VARIANT_INFO_PROVIDER_DATA_KEY}\.ns: "
@@ -751,7 +764,7 @@ def test_invalid_feature_order() -> None:
         rf"used in {VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY}; {{bar, foo}} "
         r"specified while {foo} expected",
     ):
-        VariantPyProjectToml(
+        pyproject_toml_cls(
             {
                 PYPROJECT_TOML_TOP_KEY: {
                     VARIANT_INFO_DEFAULT_PRIO_KEY: {
@@ -770,8 +783,8 @@ def test_invalid_feature_order() -> None:
         )
 
 
-def test_redundant_feature_order() -> None:
-    VariantPyProjectToml(
+def test_redundant_feature_order(pyproject_toml_cls) -> None:
+    pyproject_toml_cls(
         {
             PYPROJECT_TOML_TOP_KEY: {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {

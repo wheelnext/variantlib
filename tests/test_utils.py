@@ -5,17 +5,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.utils import get_combinations
+from variantlib._internal.models.provider import ProviderConfig
 from variantlib._internal.utils import (
     aggregate_feature_priorities,
     aggregate_namespace_priorities,
     aggregate_property_priorities,
 )
-from variantlib.models.provider import ProviderConfig
 from variantlib.models.variant import VariantDescription, VariantProperty
 
 if TYPE_CHECKING:
+    from variantlib._internal.models.provider import ProviderConfig
     from variantlib._internal.plugins.loader import BasePluginLoader
-    from variantlib.models.provider import ProviderConfig
 
 
 @pytest.fixture

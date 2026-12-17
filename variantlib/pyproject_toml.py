@@ -36,6 +36,10 @@ class VariantPyProjectToml(VariantInfo):
 
     This class implements the :class:`variantlib.models.variant_info.VariantInfo`
     protocol.
+
+    .. deprecated:: 0.2.4
+       Use :func:`variantlib.models.variant_info.VariantInfo.from_pyproject_toml_data()`
+       or :func:`variantlib.models.variant_info.VariantInfo.from_pyproject_toml_path()`.
     """
 
     def __init__(self, toml_data: dict[str, Any] | VariantInfo) -> None:
@@ -74,10 +78,6 @@ class VariantPyProjectToml(VariantInfo):
         with path.open("rb") as f:
             return cls(tomllib.load(f))
 
-    @property
-    def _build_requires_allowed(self) -> bool:
-        return True
-
     def _process(self, variant_table: dict[str, VariantInfoJsonDict]) -> None:
         validator = KeyTrackingValidator(PYPROJECT_TOML_TOP_KEY, variant_table)
-        self._process_common(validator)
+        self._process_common(validator, build_requires_allowed=True)

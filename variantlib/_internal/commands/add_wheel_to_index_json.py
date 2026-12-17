@@ -9,8 +9,7 @@ import zipfile
 from variantlib import __package_name__
 from variantlib.constants import VALIDATION_WHEEL_NAME_REGEX, VARIANT_DIST_INFO_FILENAME
 from variantlib.errors import ValidationError
-from variantlib.variant_dist_info import VariantDistInfo
-from variantlib.variants_json import VariantsJson
+from variantlib.models.variant_info import VariantInfo
 
 logger = logging.getLogger(__name__)
 
@@ -91,11 +90,11 @@ def add_wheel_to_index_json(args: list[str]) -> None:
 
     # ==================== Load Existing Wheel Variant JSON file ==================== #
 
-    variant_json: VariantsJson | None = None
+    variant_json: VariantInfo | None = None
 
     if input_json_file is not None:
         with input_json_file.open(mode="r") as f:
-            variant_json = VariantsJson(json.load(f))
+            variant_json = VariantInfo.from_json_data(json.load(f))
 
     # ======================== Wheel Variant JSON Generation ======================== #
 
@@ -113,7 +112,9 @@ def add_wheel_to_index_json(args: list[str]) -> None:
                 and components[0].endswith(".dist-info")
                 and components[1] == VARIANT_DIST_INFO_FILENAME
             ):
-                variant_dist_info = VariantDistInfo(zip_file.read(name), vlabel)
+                variant_dist_info = VariantInfo.from_json_str(
+                    zip_file.read(name), require_one_variant=vlabel
+                )
                 break
         else:
             raise FileNotFoundError(
@@ -136,4 +137,4 @@ def add_wheel_to_index_json(args: list[str]) -> None:
             "to proceed."
         )
 
-    output_json_file.write_text(variant_json.to_str())
+    output_json_file.write_text(variant_json.to_json_str())

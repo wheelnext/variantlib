@@ -33,7 +33,12 @@ if TYPE_CHECKING:
     )
 
 
-def test_validate_variants_json() -> None:
+@pytest.fixture(params=[VariantsJson, VariantInfo.from_json_data])
+def variants_json_cls(request: pytest.FixtureRequest) -> type[VariantsJson]:
+    return request.param
+
+
+def test_validate_variants_json(variants_json_cls) -> None:
     json_file = Path(
         "tests/artifacts/variant_json_files/dummy_project-1.0.0-variants.json"
     )
@@ -43,7 +48,7 @@ def test_validate_variants_json() -> None:
     with json_file.open() as f:
         data = json.load(f)
 
-    variants_json = VariantsJson(data)
+    variants_json = variants_json_cls(data)
     assert variants_json.variants == {
         NULL_VARIANT_LABEL: VariantDescription(),
         "03e04d5e": VariantDescription(
@@ -269,18 +274,21 @@ def test_conversion(cls: type[VariantPyProjectToml | VariantsJson]) -> None:
         assert converted.variants == {}
 
 
-def test_to_str() -> None:
-    variants_json = VariantsJson(
-        VariantInfo(
-            namespace_priorities=["ns2", "ns1"],
-            providers={
-                "ns1": ProviderInfo(
-                    requires=["ns1-pkg >= 1.0.0", "ns1-dep"],
-                    plugin_api="ns1_pkg:Plugin",
-                ),
-                "ns2": ProviderInfo(requires=["ns2_pkg"], plugin_api="ns2_pkg:Plugin"),
-            },
-        )
+def test_to_str(variants_json_cls) -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=["ns2", "ns1"],
+        providers={
+            "ns1": ProviderInfo(
+                requires=["ns1-pkg >= 1.0.0", "ns1-dep"],
+                plugin_api="ns1_pkg:Plugin",
+            ),
+            "ns2": ProviderInfo(requires=["ns2_pkg"], plugin_api="ns2_pkg:Plugin"),
+        },
+    )
+    variants_json = (
+        variants_json_cls(variant_info)
+        if variants_json_cls is VariantsJson
+        else variant_info
     )
     vdesc1 = VariantDescription(
         [
@@ -299,7 +307,7 @@ def test_to_str() -> None:
         "a": vdesc1,
         "b": vdesc2,
     }
-    assert json.loads(variants_json.to_str()) == {
+    assert json.loads(variants_json.to_json_str()) == {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["ns2", "ns1"],
@@ -321,16 +329,16 @@ def test_to_str() -> None:
     }
 
 
-def test_roundtrip() -> None:
+def test_roundtrip(variants_json_cls) -> None:
     json_file = Path(
         "tests/artifacts/variant_json_files/dummy_project-1.0.0-variants.json"
     )
     data = json_file.read_text()
-    variants_json = VariantsJson(json.loads(data))
-    assert json.loads(variants_json.to_str()) == json.loads(data)
+    variants_json = variants_json_cls(json.loads(data))
+    assert json.loads(variants_json.to_json_str()) == json.loads(data)
 
 
-def test_merge_variants() -> None:
+def test_merge_variants(variants_json_cls) -> None:
     priority_data: PriorityJsonDict = {
         VARIANT_INFO_NAMESPACE_KEY: ["a", "b"],
     }
@@ -375,7 +383,7 @@ def test_merge_variants() -> None:
             }
         },
     }
-    merged = VariantsJson(
+    merged = variants_json_cls(
         {
             VARIANT_INFO_DEFAULT_PRIO_KEY: priority_data,
             VARIANT_INFO_PROVIDER_DATA_KEY: provider_data,
@@ -398,13 +406,13 @@ def test_merge_variants() -> None:
     )
 
     # Test that merging itself does not change anything.
-    v1 = VariantsJson(json_a)
-    v2 = VariantsJson(json_a)
+    v1 = variants_json_cls(json_a)
+    v2 = variants_json_cls(json_a)
     v1.merge(v2)
     assert v1 == v2
 
     # Test merging json_b.
-    v2 = VariantsJson(json_b)
+    v2 = variants_json_cls(json_b)
     v1.merge(v2)
     assert v1 == merged
 
@@ -434,7 +442,7 @@ def test_merge_variants() -> None:
         match=rf"Inconsistency in {VARIANT_INFO_DEFAULT_PRIO_KEY}\."
         rf"{VARIANT_INFO_NAMESPACE_KEY}",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
     # Test for mismatches in provider information.
     _json_data = copy.deepcopy(json_b)
@@ -445,7 +453,7 @@ def test_merge_variants() -> None:
         ValidationError,
         match=rf"Inconsistency in {VARIANT_INFO_PROVIDER_DATA_KEY}\.a",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
     _json_data = copy.deepcopy(json_a)
     _json_data[VARIANT_INFO_VARIANT_DATA_KEY]["foo"] = {
@@ -457,15 +465,15 @@ def test_merge_variants() -> None:
         ValidationError,
         match=rf"Inconsistency in {VARIANT_INFO_VARIANT_DATA_KEY}\.foo",
     ):
-        v1.merge(VariantsJson(_json_data))
+        v1.merge(variants_json_cls(_json_data))
 
 
-def test_null_variant_label():
+def test_null_variant_label(variants_json_cls):
     with pytest.raises(
         ValidationError,
         match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
     ):
-        VariantsJson(
+        variants_json_cls(
             {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
@@ -482,7 +490,7 @@ def test_null_variant_label():
         ValidationError,
         match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
     ):
-        VariantsJson(
+        variants_json_cls(
             {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
@@ -495,13 +503,13 @@ def test_null_variant_label():
         )
 
 
-def test_build_requires():
+def test_build_requires(variants_json_cls):
     with pytest.raises(
         ValidationError,
         match=rf"{VARIANT_INFO_PROVIDER_DATA_KEY}.x: "
         rf"{VARIANT_INFO_PROVIDER_BUILD_REQUIRES_KEY} is not allowed in this file",
     ):
-        VariantsJson(
+        variants_json_cls(
             {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
@@ -514,13 +522,13 @@ def test_build_requires():
         )
 
 
-def test_missing_provider_for_variant() -> None:
+def test_missing_provider_for_variant(variants_json_cls) -> None:
     with pytest.raises(
         ValidationError,
         match=rf"{VARIANT_INFO_PROVIDER_DATA_KEY} must list providers for all "
         rf"variants listed in {VARIANT_INFO_VARIANT_DATA_KEY}",
     ):
-        VariantsJson(
+        variants_json_cls(
             {
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
