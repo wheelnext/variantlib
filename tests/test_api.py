@@ -214,7 +214,7 @@ def test_get_variants_by_priority_roundtrip_fuzz(
             for provider_cfg in configs
         },
         VARIANT_INFO_VARIANT_DATA_KEY: {
-            get_variant_label(vdesc): vdesc.to_dict() for vdesc in combinations
+            vdesc.label: vdesc.to_dict() for vdesc in combinations
         },
     }
 
@@ -350,9 +350,11 @@ def test_validate_variant(optional: bool) -> None:
 
 @pytest.mark.parametrize("pyproject_toml", [None, PYPROJECT_TOML])
 @pytest.mark.parametrize("label", ["foo", "xy1.2"])
+@pytest.mark.parametrize("deprecated_label_param", [False, True])
 def test_make_variant_dist_info(
     pyproject_toml: dict[str, VariantsJsonDict] | None,
     label: str,
+    deprecated_label_param: bool,
 ) -> None:
     expected: VariantsJsonDict = {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
@@ -361,7 +363,7 @@ def test_make_variant_dist_info(
         },
         VARIANT_INFO_PROVIDER_DATA_KEY: {},
         VARIANT_INFO_VARIANT_DATA_KEY: {
-            label if label else "67fcaf38": {
+            label: {
                 "ns1": {
                     "f1": ["p1"],
                     "f2": ["p2"],
@@ -415,26 +417,38 @@ def test_make_variant_dist_info(
             },
         )
 
-    assert (
-        json.loads(
-            make_variant_dist_info(
-                VariantDescription(
-                    [
-                        VariantProperty("ns1", "f1", "p1"),
-                        VariantProperty("ns1", "f2", "p2"),
-                        VariantProperty("ns2", "f1", "p1"),
-                    ],
-                    label=label,
-                ),
-                variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
-                if pyproject_toml is not None
-                else VariantInfo(),
-                variant_label=label,
-                expand_aot_plugin_properties=False,
-            )
-        )
-        == expected
+    vdesc = VariantDescription(
+        [
+            VariantProperty("ns1", "f1", "p1"),
+            VariantProperty("ns1", "f2", "p2"),
+            VariantProperty("ns2", "f1", "p1"),
+        ],
+        label=label if not deprecated_label_param else "",
     )
+    old_label = vdesc.label
+
+    warn_context = (
+        pytest.warns(DeprecationWarning, match="variant_label")
+        if deprecated_label_param
+        else nullcontext()
+    )
+    with warn_context:
+        assert (
+            json.loads(
+                make_variant_dist_info(
+                    vdesc,
+                    variant_info=VariantInfo.from_pyproject_toml_data(pyproject_toml)
+                    if pyproject_toml is not None
+                    else VariantInfo(),
+                    variant_label=label if deprecated_label_param else None,
+                    expand_aot_plugin_properties=False,
+                )
+            )
+            == expected
+        )
+
+    # make sure we aren't modifying vdesc in place
+    assert vdesc.label == old_label
 
 
 @pytest.mark.parametrize(
@@ -558,80 +572,100 @@ def test_get_variant_environment_dict() -> None:
 
 
 def test_make_variant_dist_info_invalid_label():
-    with pytest.raises(
-        ValidationError,
-        match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
             VariantDescription([]), VariantInfo(), variant_label="foo"
         )
-    with pytest.raises(
-        ValidationError,
-        match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null "
+            r"variant",
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
-            VariantDescription(
-                [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
-            ),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             VariantInfo(),
             variant_label=NULL_VARIANT_LABEL,
         )
-    with pytest.raises(
-        ValidationError,
-        match=("Value `foo/bar` must match regex"),
+    with (
+        pytest.raises(
+            ValidationError,
+            match=("Value `foo/bar` must match regex"),
+        ),
+        pytest.warns(DeprecationWarning, match="variant_label"),
     ):
         make_variant_dist_info(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             VariantInfo(),
             variant_label="foo/bar",
         )
 
 
 def test_get_variant_label() -> None:
-    assert get_variant_label(VariantDescription()) == NULL_VARIANT_LABEL
-    assert (
-        get_variant_label(VariantDescription(), NULL_VARIANT_LABEL)
-        == NULL_VARIANT_LABEL
-    )
-
-    assert (
-        get_variant_label(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo"), "foo"
+    warn_ctx = pytest.warns(DeprecationWarning, match="get_variant_label")
+    with warn_ctx:
+        assert get_variant_label(VariantDescription()) == NULL_VARIANT_LABEL
+    with warn_ctx:
+        assert (
+            get_variant_label(VariantDescription(), NULL_VARIANT_LABEL)
+            == NULL_VARIANT_LABEL
         )
-        == "foo"
-    )
-    assert (
-        get_variant_label(
-            VariantDescription(
-                [VariantProperty("a", "b", "c"), VariantProperty("d", "e", "f")],
-                label="foo",
-            ),
-            "foo",
+    with warn_ctx:
+        assert (
+            get_variant_label(
+                VariantDescription([VariantProperty("a", "b", "c")], label="foo"), "foo"
+            )
+            == "foo"
         )
-        == "foo"
-    )
+    with warn_ctx:
+        assert (
+            get_variant_label(
+                VariantDescription(
+                    [VariantProperty("a", "b", "c"), VariantProperty("d", "e", "f")],
+                    label="foo",
+                ),
+                "foo",
+            )
+            == "foo"
+        )
 
-    with pytest.raises(
-        ValidationError,
-        match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"Null variant must always use {NULL_VARIANT_LABEL!r} label",
+        ),
+        warn_ctx,
     ):
-        get_variant_label(VariantDescription([], label="foo"), "foo")
-    with pytest.raises(
-        ValidationError,
-        match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null variant",
+        get_variant_label(VariantDescription([]), "foo")
+    with (
+        pytest.raises(
+            ValidationError,
+            match=rf"{NULL_VARIANT_LABEL!r} label can be used only for the null "
+            r"variant",
+        ),
+        warn_ctx,
     ):
         get_variant_label(
-            VariantDescription(
-                [VariantProperty("a", "b", "c")], label=NULL_VARIANT_LABEL
-            ),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             NULL_VARIANT_LABEL,
         )
-    with pytest.raises(
-        ValidationError,
-        match=("Value `foo/bar` must match regex"),
+    with (
+        pytest.raises(
+            ValidationError,
+            match=("Invalid variant label: 'foo/bar'"),
+        ),
+        warn_ctx,
     ):
         get_variant_label(
-            VariantDescription([VariantProperty("a", "b", "c")], label="foo/bar"),
+            VariantDescription([VariantProperty("a", "b", "c")]),
             "foo/bar",
         )
 
@@ -704,7 +738,6 @@ def test_make_variant_dist_info_expand_aot_plugin_properties(
             make_variant_dist_info(
                 vdesc,
                 variant_info=vinfo,
-                variant_label="test",
                 expand_aot_plugin_properties=True,
             )
         )
@@ -934,7 +967,6 @@ def test_make_variant_dist_info_expand_aot_plugin_properties_when_not_used() -> 
             make_variant_dist_info(
                 vdesc,
                 variant_info=vinfo,
-                variant_label="test",
                 expand_aot_plugin_properties=True,
             )
         )

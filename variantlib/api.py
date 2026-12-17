@@ -324,17 +324,16 @@ def make_variant_dist_info(
 
     # If we have been parsed VariantInfo, copy it.
     # If not, start with an empty class.
-    variant_info = (
-        copy.deepcopy(variant_info) if variant_info is not None else VariantInfo()
-    )
-    variant_info.variant_desc = vdesc
+    variant_info = copy.deepcopy(variant_info)
+    variant_info.variant_desc = copy.deepcopy(vdesc)
     if variant_label is not None:
         warnings.warn(
             "Passing variant_label is deprecated, provide VariantDescription() "
             "with label instead",
             stacklevel=2,
+            category=DeprecationWarning,
         )
-    variant_info.variant_label = get_variant_label(vdesc, variant_label)
+        variant_info.variant_label = variant_label
 
     build_namespaces = {
         ns
@@ -518,13 +517,14 @@ def get_variant_label(
     :return: ``custom_label`` if specified, the label from ``variant_desc`` otherwise.
     """
 
-    if custom_label is None:
-        return variant_desc.label
-
     warnings.warn(
         "get_variant_label() is deprecated, use VariantDescription.label instead",
         stacklevel=2,
+        category=DeprecationWarning,
     )
+
+    if custom_label is None:
+        return variant_desc.label
 
     if variant_desc.is_null_variant():
         if custom_label != NULL_VARIANT_LABEL:
