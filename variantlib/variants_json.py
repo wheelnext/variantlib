@@ -9,6 +9,7 @@ JSON variant metadata support
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -58,6 +59,13 @@ class VariantsJson(VariantInfo):
 
         :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
+
+        warnings.warn(
+            "VariantsJson class is deprecated, use variantlib.models."
+            "variant_info.from_json*() instead",
+            stacklevel=2,
+            category=DeprecationWarning,
+        )
 
         if isinstance(variants_json, VariantInfo):
             # Convert from another related class.

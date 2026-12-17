@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from dataclasses import dataclass
 
 from variantlib.constants import VARIANT_DIST_INFO_FILENAME
@@ -63,6 +64,13 @@ class VariantDistInfo(VariantsJson):
         :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid,
                    does not specify exactly one variant or the label does not match.
         """
+
+        warnings.warn(
+            "VariantDistInfo class is deprecated, use variantlib.models."
+            "variant_info.from_json*(..., require_one_variant=...) instead",
+            stacklevel=2,
+            category=DeprecationWarning,
+        )
 
         if isinstance(dist_info_file, VariantInfo):
             # Convert from another related class.

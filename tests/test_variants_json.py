@@ -33,8 +33,13 @@ if TYPE_CHECKING:
     )
 
 
-@pytest.fixture(params=[VariantsJson, VariantInfo.from_json_data])
-def variants_json_cls(request: pytest.FixtureRequest) -> type[VariantsJson]:
+def variants_json_wrapper(*args, **kwargs):
+    with pytest.warns(DeprecationWarning, match="VariantsJson"):
+        return VariantsJson(*args, **kwargs)
+
+
+@pytest.fixture(params=[variants_json_wrapper, VariantInfo.from_json_data])
+def variants_json_cls(request: pytest.FixtureRequest):
     return request.param
 
 
@@ -249,8 +254,10 @@ def test_conversion(cls: type[VariantPyProjectToml | VariantsJson]) -> None:
         data = json.load(f)
 
     # Convert
-    variants_json = VariantsJson(data)
-    converted = cls(variants_json)
+    with pytest.warns(DeprecationWarning, match="VariantsJson"):
+        variants_json = VariantsJson(data)
+    with pytest.warns(DeprecationWarning, match=cls.__name__):
+        converted = cls(variants_json)
 
     # Mangle variants_json to ensure everything was copied
     variants_json.namespace_priorities.append("ns")
