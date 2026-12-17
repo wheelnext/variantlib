@@ -341,7 +341,7 @@ class VariantValidationResult:
     results: dict[VariantProperty, bool | None]
 
     #: A set of variant features that violated the
-    #: :class:`variantlib.protocols.VariantFeatureConfigType.multi_value` constraints.
+    #: :class:`~variantlib.protocols.VariantFeatureConfigType.multi_value` constraints.
     #:
     #: A feature is included in the set if the variant wheel specified more than one
     #: value for it, while the corresponding ``multi_value`` field was ``False``.
