@@ -28,7 +28,7 @@ from variantlib.models.variant import (
     VariantDescription,
     VariantProperty,
 )
-from variantlib.pyproject_toml import VariantInfo
+from variantlib.models.variant_info import VariantInfo
 
 logger = logging.getLogger(__name__)
 
