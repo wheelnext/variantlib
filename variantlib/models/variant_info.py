@@ -635,10 +635,9 @@ class VariantInfo:
 
     @variant_label.setter
     def variant_label(self, new_label: str) -> None:
-        self.variant_desc = VariantDescription(
-            self.variant_desc.properties, label=new_label
-        )
-        self.variants = {new_label: self.variant_desc}
+        self.variants = {
+            new_label: VariantDescription(self.variant_desc.properties, label=new_label)
+        }
 
     @property
     def variant_desc(self) -> VariantDescription:
