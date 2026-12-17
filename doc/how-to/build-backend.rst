@@ -57,7 +57,10 @@ An example implementation follows::
         from typing import Any
 
 
-    def get_requires_for_build_wheel(config_settings: dict[Any, Any]) -> list[str]:
+    def get_requires_for_build_wheel(config_settings: dict[Any, Any] | None) -> list[str]:
+        if config_settings is None:
+            config_settings = {}
+
         requirements = []
         # (add common requirements here, if necessary)
 
