@@ -471,14 +471,17 @@ def test_get_provider_requires(pyproject_toml_cls) -> None:
     }
     assert pyproj.get_provider_requires({"ns1"}) == {
         "ns1-provider >= 1.2.3",
+        "ns2_provider; python_version >= '3.11'",
+        "old_ns2_provider; python_version < '3.11'",
+    }
+    assert pyproj.get_provider_requires({"ns1"}, include_aot_plugins=False) == {
+        "ns1-provider >= 1.2.3",
     }
     assert pyproj.get_provider_requires({"ns2"}) == {
         "ns2_provider; python_version >= '3.11'",
         "old_ns2_provider; python_version < '3.11'",
     }
     assert pyproj.get_provider_requires({"ns2"}, include_aot_plugins=False) == set()
-    with pytest.raises(KeyError):
-        pyproj.get_provider_requires({"no_ns"})
 
 
 def test_no_plugin_api(pyproject_toml_cls) -> None:

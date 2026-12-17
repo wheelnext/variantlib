@@ -300,8 +300,15 @@ class VariantInfo:
         """
         Get the list of requirements for provider plugins.
 
-        :param namespaces: Return providers for the specified namespaces only. If not
-                           specified, all namespaces are used.
+        Return the list of packages required to be installed, in order to use the
+        provider plugins specified in the variant metadata. Install-time providers (i.e.
+        providers specified via ``requires``) are always returned, but can be filtered
+        via ``namespaces``. Build-time providers (``build-requires``) are returned if
+        ``include_aot_plugins`` is ``True``, and are not filtered.
+
+        :param namespaces: Return install-time providers for the specified namespaces
+                           only. If not specified, all namespaces are used. Build-time
+                           providers are always returned for all namespaces.
         :param include_aot_plugins: Whether to include providers specified via
                                     ``build-requires``.
         :return: A set of dependency specifiers to install all required provider
@@ -312,11 +319,11 @@ class VariantInfo:
             namespaces = set(self.namespace_priorities)
 
         requirements = set()
-        for namespace in namespaces:
-            provider = self.providers[namespace]
+        for namespace, provider in self.providers.items():
             # requires and build_requires are mutually exclusive,
             # one of them will always be empty
-            requirements.update(provider.requires)
+            if namespace in namespaces:
+                requirements.update(provider.requires)
             if include_aot_plugins:
                 requirements.update(provider.build_requires)
         return requirements
