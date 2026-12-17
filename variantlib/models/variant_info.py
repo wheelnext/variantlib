@@ -213,7 +213,7 @@ class VariantInfo:
                                     exactly one variant. This is the case when reading
                                     ``*.dist-info/variant.json``. If ``True`` and the
                                     condition does not hold, a
-                                    :class:`variantlib.errors.ValidationError` is
+                                    :class:`~variantlib.errors.ValidationError` is
                                     raised. A label can be passed instead, in which case
                                     a specific label is required.
         """
@@ -249,7 +249,7 @@ class VariantInfo:
                                     exactly one variant. This is the case when reading
                                     ``*.dist-info/variant.json``. If ``True`` and the
                                     condition does not hold, a
-                                    :class:`variantlib.errors.ValidationError` is
+                                    :class:`~variantlib.errors.ValidationError` is
                                     raised. A label can be passed instead, in which case
                                     a specific label is required.
         """
@@ -574,7 +574,7 @@ class VariantInfo:
         algorithm specified in :pep:`850`.
 
         :param variant_dist_info: Variant metadata to merge.
-        :raises: - :class:`variantlib.errors.ValidationError` when metadata is
+        :raises: - :class:`~variantlib.errors.ValidationError` when metadata is
                    inconsistent (and therefore cannot be merged).
         """
 

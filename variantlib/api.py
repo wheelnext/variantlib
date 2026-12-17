@@ -23,7 +23,8 @@ done in a subprocess, using the Python interpreter passed as ``venv_python_execu
 or ``sys.executable`` if the parameter is not passed. The caller is responsible for
 ensuring that a compatible version of necessary provider plugins were securely installed
 in the environment (usually obtaining the requirement list using
-:meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()`).
+:meth:`VariantInfo.get_provider_requires()
+<variantlib.models.variant_info.VariantInfo.get_provider_requires>`).
 
 .. note::
 
@@ -47,7 +48,7 @@ There are two primary functions intended for variant wheel consumers:
 
 Both functions operate on variant metadata only, and are not concerned with other wheel
 metadata, such as platform compatibility tags. Both of them return filtered instances of
-:class:`variantlib.models.variant.VariantDescription`. The description for the
+:class:`~variantlib.models.variant.VariantDescription`. The description for the
 ultimately selected variant should be then passed to
 :func:`get_variant_environment_dict()`, to obtain the values needed to process
 environment markers in the wheel's dependencies.
@@ -152,7 +153,7 @@ def get_variants_by_priority(
 
     :param variants_json: A loaded index-level variant metadata file, either as
                           deserialized JSON or a
-                          :class:`variantlib.models.variant_info.VariantInfo` instance.
+                          :class:`~variantlib.models.variant_info.VariantInfo` instance.
     :param venv_python_executable: Path to the Python executable used to load provider
                                    plugins. If not specified, ``sys.executable`` will be
                                    used.
@@ -236,7 +237,7 @@ def validate_variant(
     :param venv_python_executable: Path to the Python executable used to load provider
                                    plugins. If not specified, ``sys.executable`` will be
                                    used.
-    :return: A :class:`variantlib.models.variant.VariantValidationResult` encompassing
+    :return: A :class:`~variantlib.models.variant.VariantValidationResult` encompassing
              the validation result.
     """
 
@@ -312,8 +313,9 @@ def make_variant_dist_info(
     :param expand_aot_plugin_properties: Enables querying build-time plugins, and
                                          replacing their declarations with static
                                          properties. If ``False``,
-                                         :class:`variantlib.errors.ValidationError` will
-                                         be thrown if ``build-requires`` are used.
+                                         :class:`~variantlib.errors.ValidationError`
+                                         will be thrown if ``build-requires``
+                                         are used.
     :param variant_label: Overrides the variant label. Deprecated; set the label in
                           ``vdesc`` instead.
     :param venv_python_executable: Path to the Python executable used to load provider
@@ -510,7 +512,9 @@ def get_variant_label(
     Get the label for the specified variant.
 
     .. deprecated:: 0.2.0 query
-                    :attr:`variantlib.models.variant.VariantDescription.label` instead.
+                    :attr:`VariantDescription.label
+                    <variantlib.models.variant.VariantDescription.label>`
+                    instead.
 
     :param variant_desc: The variant description to get the label for.
     :param custom_label: If specified, overrides the return value.
