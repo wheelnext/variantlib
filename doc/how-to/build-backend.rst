@@ -34,15 +34,22 @@ In order to get the plugin packages, the backend should:
    alike).
 2. Find the requested label in the ``variants`` table (usually via
    :meth:`variantlib.models.variant_info.VariantInfo.get_variant_desc()`).
-3. Look up the requirements for provider plugins used for the namespaces used for the
-   requested variant label (usually via
+3. Look up the requirements for provider plugins needed to build the requested variant
+   (usually via
    :meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()`).
 
 .. note::
 
    Technically, the backend could return the requirements for all provider plugins,
    irrespective of the variant requested. However, it is better to filter the list to
-   the providers actually used.
+   the union of:
+
+   - the install-time providers used by the requested variant, as required to verify the
+     variant metadata
+   - all build-time providers, as required to populate static properties in the metadata
+
+   This is done via passing the list of namespaces used by the requested variant to the
+   :meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()` method.
 
 An example implementation follows::
 
