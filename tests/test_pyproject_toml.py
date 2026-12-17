@@ -78,7 +78,12 @@ ns1 = {{f1 = ["v1", "v2"]}}
 PYPROJECT_TOML = tomllib.loads(TOML_DATA)
 
 
-@pytest.fixture(params=[VariantPyProjectToml, VariantInfo.from_pyproject_toml_data])
+def pyproject_toml_wrapper(*args, **kwargs):
+    with pytest.warns(DeprecationWarning, match="VariantPyProjectToml"):
+        return VariantPyProjectToml(*args, **kwargs)
+
+
+@pytest.fixture(params=[pyproject_toml_wrapper, VariantInfo.from_pyproject_toml_data])
 def pyproject_toml_cls(request: pytest.FixtureRequest) -> type[VariantPyProjectToml]:
     return request.param
 
@@ -420,11 +425,10 @@ def test_extra_provider_data_key(pyproject_toml_cls) -> None:
 
 
 @pytest.mark.parametrize("cls", [VariantPyProjectToml, VariantsJson])
-def test_conversion(
-    pyproject_toml_cls, cls: type[VariantPyProjectToml | VariantsJson]
-) -> None:
+def test_conversion(pyproject_toml_cls, cls) -> None:
     pyproj = pyproject_toml_cls(PYPROJECT_TOML)
-    converted = cls(pyproj)
+    with pytest.warns(DeprecationWarning, match=cls.__name__):
+        converted = cls(pyproj)
 
     # Mangle the original to ensure everything was copied
     pyproj.namespace_priorities.append("ns9")

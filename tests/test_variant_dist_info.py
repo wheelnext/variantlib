@@ -29,6 +29,11 @@ VARIANT_JSON = {
 }
 
 
+def variant_dist_info_wrapper(*args, **kwargs):
+    with pytest.warns(DeprecationWarning, match="VariantDistInfo"):
+        return VariantDistInfo(*args, **kwargs)
+
+
 def variant_info_wrapper(
     json_str: str | bytes, expected_label: str | None = None
 ) -> VariantInfo:
@@ -39,7 +44,7 @@ def variant_info_wrapper(
 
 @pytest.fixture(
     params=[
-        VariantDistInfo,
+        variant_dist_info_wrapper,
         variant_info_wrapper,
     ]
 )

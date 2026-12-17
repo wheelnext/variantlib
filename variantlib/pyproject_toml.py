@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import tomllib
+import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -59,6 +60,13 @@ class VariantPyProjectToml(VariantInfo):
         :param toml_data:
         :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
+
+        warnings.warn(
+            "VariantPyProjectToml class is deprecated, use variantlib.models."
+            "variant_info.from_pyproject_*() instead",
+            stacklevel=2,
+            category=DeprecationWarning,
+        )
 
         if isinstance(toml_data, VariantInfo):
             # Convert from another related class.
