@@ -75,10 +75,14 @@ An example implementation follows::
 
         variant_label = config_settings.get("variant-label")
         if variant_label is not None:
+            # 1. load the variant metadata from pyproject.toml
             variant_metadata = VariantInfo.from_pyproject_toml_path(Path("pyproject.toml"))
+            # 2. find the requested label
             variant = variant_metadata.get_variant_desc(variant_label)
             if variant is None:
                 raise KeyError(f"No variant {variant_label!r} defined")
+            # 3. determine the namespaces used and obtain requirements for install-time
+            # providers using these namespaces, and all build-time providers
             namespaces = {vprop.namespace for vprop in variant.properties}
             requirements += variant_metadata.get_provider_requires(namespaces)
 
@@ -91,6 +95,23 @@ Preparing the variant metadata
 Variant wheels have an additional metadata file, ``variant.json`` that is used to store
 all the variant information. To prepare this metadata, the backend should:
 
+1. Load the variant metadata from ``pyproject.toml`` file (usually via
+   :meth:`VariantInfo.from_pyproject_toml_data()
+   <variantlib.models.variant_info.VariantInfo.from_pyproject_toml_data>` or alike).
+2. Find the requested label in the ``variants`` table (usually via
+   :meth:`VariantInfo.get_variant_desc()
+   <variantlib.models.variant_info.VariantInfo.get_variant_desc>`).
+3. Validate the properties associated with the variant label against the providers using
+   :func:`validate_variant() <variantlib.api.validate_variant>` (optional but
+   recommended).
+4. Obtain the variant metadata using :func:`make_variant_dist_info()
+   <variantlib.api.make_variant_dist_info>` and write it to ``variant.json``.
+
+Note that the two final steps may call into provider plugins, respectively to validate
+properties defined by them and to obtain static properties from build-time plugins.
+Therefore, it is necessary to perform these calls in an environment where said plugins
+are installed; this is normally accomplished through the
+``get_requires_for_build_wheel()`` hook defined before.
 
 
 Building the variant wheel
