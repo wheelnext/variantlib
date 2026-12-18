@@ -15,6 +15,20 @@ API, and they can also serve as abstract base classes for an actual plugin
 implementation. This module is intended to be fully self-contained and standalone, and
 it can be easily vendored into a plugin.
 
+Type aliases
+------------
+
+These are convenience aliases used to make docstrings more readable. No distinct types
+are defined, and the functions accept their underlying types directly.
+
+.. autoclass:: VariantNamespace
+.. autoclass:: VariantFeatureName
+.. autoclass:: VariantFeatureValue
+
+
+Plugin API protocols
+--------------------
+
 .. autoclass:: VariantFeatureConfigType
    :members:
 .. autoclass:: PluginType
@@ -24,7 +38,7 @@ it can be easily vendored into a plugin.
 from __future__ import annotations
 
 from abc import abstractmethod
-from typing import Protocol, runtime_checkable
+from typing import Protocol, TypeAlias, runtime_checkable
 
 __all__ = [
     "PluginType",
@@ -35,9 +49,9 @@ __all__ = [
 ]
 
 # Type aliases for readability
-VariantNamespace = str
-VariantFeatureName = str
-VariantFeatureValue = str
+VariantNamespace: TypeAlias = str
+VariantFeatureName: TypeAlias = str
+VariantFeatureValue: TypeAlias = str
 
 
 @runtime_checkable
