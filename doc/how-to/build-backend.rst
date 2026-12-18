@@ -30,13 +30,14 @@ Getting the required plugin packages
 In order to get the plugin packages, the backend should:
 
 1. Load the variant metadata from ``pyproject.toml`` file (usually via
-   :meth:`variantlib.models.variant_info.VariantInfo.from_pyproject_toml_data()` or
-   alike).
+   :meth:`VariantInfo.from_pyproject_toml_data()
+   <variantlib.models.variant_info.VariantInfo.from_pyproject_toml_data>` or alike).
 2. Find the requested label in the ``variants`` table (usually via
-   :meth:`variantlib.models.variant_info.VariantInfo.get_variant_desc()`).
+   :meth:`VariantInfo.get_variant_desc()
+   <variantlib.models.variant_info.VariantInfo.get_variant_desc>`).
 3. Look up the requirements for provider plugins needed to build the requested variant
-   (usually via
-   :meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()`).
+   (usually via :meth:`VariantInfo.get_provider_requires()
+   <variantlib.models.variant_info.VariantInfo.get_provider_requires>`).
 
 .. note::
 
@@ -49,7 +50,8 @@ In order to get the plugin packages, the backend should:
    - all build-time providers, as required to populate static properties in the metadata
 
    This is done via passing the list of namespaces used by the requested variant to the
-   :meth:`variantlib.models.variant_info.VariantInfo.get_provider_requires()` method.
+   :meth:`VariantInfo.get_provider_requires()
+   <variantlib.models.variant_info.VariantInfo.get_provider_requires>` method.
 
 An example implementation follows::
 
@@ -86,6 +88,10 @@ An example implementation follows::
 Preparing the variant metadata
 ==============================
 
+Variant wheels have an additional metadata file, ``variant.json`` that is used to store
+all the variant information. To prepare this metadata, the backend should:
+
+
 
 Building the variant wheel
 ==========================
@@ -117,6 +123,6 @@ and then expect users defining variants to request it:
 
 Another possibility is to inline the logic required by
 ``get_requires_for_build_wheel()`` and return ``variantlib`` as part of the
-requirements. An example of that approach can be found in scikit-build-core_.
-
-.. _scikit-build-core: https://github.com/scikit-build/scikit-build-core/blob/1b6ead0ee86e2c960b253b368256cbe1eb3fae69/src/scikit_build_core/_variants.py#L61-L98
+requirements. An example of that approach can be found in `scikit-build-core requirement
+logic
+<https://github.com/scikit-build/scikit-build-core/blob/1b6ead0ee86e2c960b253b368256cbe1eb3fae69/src/scikit_build_core/_variants.py#L61-L98>`__.
