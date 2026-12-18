@@ -21,6 +21,7 @@ Type aliases
 These are convenience aliases used to make docstrings more readable. No distinct types
 are defined, and the functions accept their underlying types directly.
 
+.. autoclass:: VariantLabel
 .. autoclass:: VariantNamespace
 .. autoclass:: VariantFeatureName
 .. autoclass:: VariantFeatureValue
@@ -45,10 +46,12 @@ __all__ = [
     "VariantFeatureConfigType",
     "VariantFeatureName",
     "VariantFeatureValue",
+    "VariantLabel",
     "VariantNamespace",
 ]
 
 # Type aliases for readability
+VariantLabel: TypeAlias = str
 VariantNamespace: TypeAlias = str
 VariantFeatureName: TypeAlias = str
 VariantFeatureValue: TypeAlias = str

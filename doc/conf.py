@@ -30,6 +30,7 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 autodoc_preserve_defaults = True
 autodoc_type_aliases = {
+    "VariantLabel": "~variantlib.protocols.VariantLabel",
     "VariantNamespace": "~variantlib.protocols.VariantNamespace",
     "VariantFeatureName": "~variantlib.protocols.VariantFeatureName",
     "VariantFeatureValue": "~variantlib.protocols.VariantFeatureValue",

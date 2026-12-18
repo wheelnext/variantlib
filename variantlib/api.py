@@ -123,7 +123,7 @@ from variantlib.models.variant import (
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from variantlib.protocols import VariantNamespace
+    from variantlib.protocols import VariantLabel, VariantNamespace
 
 logger = logging.getLogger(__name__)
 
@@ -294,7 +294,7 @@ def validate_variant(
 def make_variant_dist_info(
     vdesc: VariantDescription,
     variant_info: VariantInfo,
-    variant_label: str | None = None,
+    variant_label: VariantLabel | None = None,
     # TODO: make it always True? Or raise when False and build-requires is found?
     expand_aot_plugin_properties: bool = True,
     venv_python_executable: str | pathlib.Path | None = None,
@@ -506,7 +506,7 @@ def get_variant_environment_dict(
 
 def get_variant_label(
     variant_desc: VariantDescription,
-    custom_label: str | None = None,
+    custom_label: VariantLabel | None = None,
 ) -> str:
     """
     Get the label for the specified variant.

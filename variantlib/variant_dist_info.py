@@ -12,11 +12,15 @@ from __future__ import annotations
 import json
 import warnings
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from variantlib.constants import VARIANT_DIST_INFO_FILENAME
 from variantlib.errors import ValidationError
 from variantlib.models.variant_info import VariantInfo
 from variantlib.variants_json import VariantsJson
+
+if TYPE_CHECKING:
+    from variantlib.protocols import VariantLabel
 
 __all__ = [
     "VariantDistInfo",
@@ -44,7 +48,7 @@ class VariantDistInfo(VariantsJson):
     def __init__(
         self,
         dist_info_file: bytes | str | VariantInfo,
-        expected_label: str | None = None,
+        expected_label: VariantLabel | None = None,
     ) -> None:
         """
         Instantiate from the pre-read ``variant.json`` or a compatible instance.
