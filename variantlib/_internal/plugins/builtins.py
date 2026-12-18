@@ -42,7 +42,7 @@ class ABIDependencyBuiltinProvider(PluginType):
             VariantFeatureConfig(
                 _normalize_package_name(name),
                 list(_generate_version_matches(version)),
-                multi_value=False,
+                multi_value=True,
             )
             for name, version in distributions.items()
             if version.epoch == 0

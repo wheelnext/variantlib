@@ -57,13 +57,13 @@ def test_plugin_builtin_abi_dependency(mocker: pytest_mock.MockerFixture) -> Non
             "abidep": ProviderConfig(
                 namespace="abidep",
                 configs=[
-                    VariantFeatureConfig("a", ["4", "4.0", "4.0.0"], multi_value=False),
-                    VariantFeatureConfig("b", ["4", "4.3", "4.3.0"], multi_value=False),
+                    VariantFeatureConfig("a", ["4", "4.0", "4.0.0"], multi_value=True),
+                    VariantFeatureConfig("b", ["4", "4.3", "4.3.0"], multi_value=True),
                     VariantFeatureConfig(
-                        "c_ns", ["7", "7.2", "7.2.3"], multi_value=False
+                        "c_ns", ["7", "7.2", "7.2.3"], multi_value=True
                     ),
                     VariantFeatureConfig(
-                        "d_foo", ["2", "2.0", "2.0.1"], multi_value=False
+                        "d_foo", ["2", "2.0", "2.0.1"], multi_value=True
                     ),
                 ],
             ),
