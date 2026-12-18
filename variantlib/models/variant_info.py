@@ -48,6 +48,7 @@ from variantlib.models.variant import VariantDescription
 from variantlib.protocols import (
     VariantFeatureName,
     VariantFeatureValue,
+    VariantLabel,
     VariantNamespace,
 )
 
@@ -168,7 +169,7 @@ class VariantInfo:
     #: Mapping from namespaces to the their provider information.
     providers: dict[VariantNamespace, ProviderInfo] = field(default_factory=dict)
     #: Mapping from variant labels to variant properties.
-    variants: dict[str, VariantDescription] = field(default_factory=dict)
+    variants: dict[VariantLabel, VariantDescription] = field(default_factory=dict)
 
     @classmethod
     def from_pyproject_toml_data(cls: type[Self], toml_data: dict[str, Any]) -> Self:
@@ -201,7 +202,7 @@ class VariantInfo:
     def from_json_data(
         cls: type[Self],
         json_data: VariantsJsonDict,
-        require_one_variant: bool | str = False,
+        require_one_variant: bool | VariantLabel = False,
     ) -> Self:
         """
         Init from JSON data.
@@ -239,7 +240,7 @@ class VariantInfo:
     def from_json_str(
         cls: type[Self],
         json_str: bytes | str,
-        require_one_variant: bool | str = False,
+        require_one_variant: bool | VariantLabel = False,
     ) -> Self:
         """
         Init from JSON string.
@@ -328,7 +329,7 @@ class VariantInfo:
                 requirements.update(provider.build_requires)
         return requirements
 
-    def get_variant_desc(self, label: str) -> VariantDescription | None:
+    def get_variant_desc(self, label: VariantLabel) -> VariantDescription | None:
         """
         Get variant description for given label, or None if not defined.
 
@@ -581,8 +582,9 @@ class VariantInfo:
         algorithm specified in :pep:`850`.
 
         :param variant_dist_info: Variant metadata to merge.
-        :raises: - :class:`~variantlib.errors.ValidationError` when metadata is
-                   inconsistent (and therefore cannot be merged).
+        :raises:
+          - :class:`~variantlib.errors.ValidationError` when metadata is
+            inconsistent (and therefore cannot be merged).
         """
 
         # Merge the variant properties
@@ -626,7 +628,7 @@ class VariantInfo:
                 )
 
     @property
-    def variant_label(self) -> str:
+    def variant_label(self) -> VariantLabel:
         """
         The label for the only variant in :attr:`variants`.
 
@@ -641,7 +643,7 @@ class VariantInfo:
         return next(iter(self.variants.keys()))
 
     @variant_label.setter
-    def variant_label(self, new_label: str) -> None:
+    def variant_label(self, new_label: VariantLabel) -> None:
         self.variants = {
             new_label: VariantDescription(self.variant_desc.properties, label=new_label)
         }

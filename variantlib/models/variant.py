@@ -42,6 +42,7 @@ from variantlib.errors import ValidationError
 from variantlib.protocols import (
     VariantFeatureName,
     VariantFeatureValue,
+    VariantLabel,
     VariantNamespace,
 )
 
@@ -227,7 +228,7 @@ class VariantDescription(BaseModel):
     )
 
     #: Variant label
-    label: str = field(
+    label: VariantLabel = field(
         metadata={
             "validator": lambda val: validate_and(
                 [
@@ -318,7 +319,7 @@ class VariantDescription(BaseModel):
         return dict(result)
 
     @classmethod
-    def from_dict(cls, data: VariantInfoJsonDict, label: str) -> Self:
+    def from_dict(cls, data: VariantInfoJsonDict, label: VariantLabel) -> Self:
         vprops = [
             VariantProperty(namespace=namespace, feature=key, value=vprop_val)
             for namespace, vdata in data.items()

@@ -57,7 +57,8 @@ class VariantsJson(VariantInfo):
           implementing the :class:`variantlib.models.variant_info.VariantInfo` protocol.
           In this case, the metadata is copied to the new object.
 
-        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
+        :raises:
+          - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
 
         warnings.warn(
