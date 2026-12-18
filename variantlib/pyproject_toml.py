@@ -58,7 +58,8 @@ class VariantPyProjectToml(VariantInfo):
           the metadata is copied to the new object.
 
         :param toml_data:
-        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid.
+        :raises:
+          - :class:`variantlib.errors.ValidationError` when metadata is invalid.
         """
 
         warnings.warn(

@@ -582,8 +582,9 @@ class VariantInfo:
         algorithm specified in :pep:`850`.
 
         :param variant_dist_info: Variant metadata to merge.
-        :raises: - :class:`~variantlib.errors.ValidationError` when metadata is
-                   inconsistent (and therefore cannot be merged).
+        :raises:
+          - :class:`~variantlib.errors.ValidationError` when metadata is
+            inconsistent (and therefore cannot be merged).
         """
 
         # Merge the variant properties

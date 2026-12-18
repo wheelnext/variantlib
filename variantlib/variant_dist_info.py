@@ -65,8 +65,9 @@ class VariantDistInfo(VariantsJson):
         :param expected_label: Validate that the metadata specifies a variant with the
                                given label. This can be used to verify that the metadata
                                is consistent with the filename.
-        :raises: - :class:`variantlib.errors.ValidationError` when metadata is invalid,
-                   does not specify exactly one variant or the label does not match.
+        :raises:
+          - :class:`variantlib.errors.ValidationError` when metadata is invalid, does
+            not specify exactly one variant or the label does not match.
         """
 
         warnings.warn(
