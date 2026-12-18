@@ -113,6 +113,64 @@ Therefore, it is necessary to perform these calls in an environment where said p
 are installed; this is normally accomplished through the
 ``get_requires_for_build_wheel()`` hook defined before.
 
+An example implementation follows::
+
+    from __future__ import annotations
+
+    import tomllib
+    from pathlib import Path
+    from typing import TYPE_CHECKING
+
+    from packaging.utils import canonicalize_name, canonicalize_version
+    from variantlib.api import make_variant_dist_info, validate_variant
+    from variantlib.models.variant_info import VariantInfo
+
+    if TYPE_CHECKING:
+        from typing import Any
+
+
+    def prepare_metadata_for_build_wheel(
+        metadata_directory: str, config_settings: dict[Any, Any] | None
+    ) -> str:
+        if config_settings is None:
+            config_settings = {}
+
+        # example code for getting generic project metadata
+        with open("pyproject.toml", "rb") as f:
+            pyproject_data = tomllib.load(f)
+        project_table = pyproject_data["project"]
+        project_name = canonicalize_name(project_table["name"], validate=True).replace(
+            "-", "_"
+        )
+        project_version = canonicalize_version(project_table["version"])
+        dist_info_filename = f"{project_name}-{project_version}.dist-info"
+
+        dist_info_path = Path(metadata_directory) / dist_info_filename
+        dist_info_path.mkdir(parents=True)
+
+        # (emit generic package metadata here)
+
+        variant_label = config_settings.get("variant-label")
+        if variant_label is not None:
+            # 1. load the variant metadata from pyproject.toml
+            variant_metadata = VariantInfo.from_pyproject_toml_path(Path("pyproject.toml"))
+            # 2. find the requested label
+            variant = variant_metadata.get_variant_desc(variant_label)
+            if variant is None:
+                raise KeyError(f"No variant {variant_label!r} defined")
+            # 3. validate the properties associated with the label
+            valid_result = validate_variant(variant, variant_metadata)
+            if not valid_result.is_valid():
+                # a real implementation will want to inspect the result and provide a better
+                # error message
+                raise ValueError("Variant properties invalid")
+            # 4. create variant.json
+            (dist_info_path / "variant.json").write_text(
+                make_variant_dist_info(variant, variant_metadata)
+            )
+
+        return dist_info_filename
+
 
 Building the variant wheel
 ==========================
