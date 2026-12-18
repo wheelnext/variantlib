@@ -33,6 +33,7 @@ cli = [
 
 [dependency-groups]
 doc = [
+    "furo",
     "sphinx",
 ]
 dev = [
