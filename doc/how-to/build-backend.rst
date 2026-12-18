@@ -89,3 +89,34 @@ Preparing the variant metadata
 
 Building the variant wheel
 ==========================
+
+
+Note on variantlib dependency
+=============================
+
+The examples provided in this how-to assume that the build backend will depend on
+``variantlib`` unconditionally. It is also possible to put the respective ``import``
+statements in blocks conditional to a variant wheel being built, and therefore require
+the library only when variant wheels are built.
+
+However, the problem with such an approach is ensuring that ``variantlib`` is actually
+installed. One possibility is to define an extra for it, e.g.:
+
+.. code-block:: toml
+
+    [optional-dependencies]
+    variant = ["variantlib"]
+
+and then expect users defining variants to request it:
+
+.. code-block:: toml
+
+    [build-system]
+    requires = ["example-backend[variant]"]
+    ...
+
+Another possibility is to inline the logic required by
+``get_requires_for_build_wheel()`` and return ``variantlib`` as part of the
+requirements. An example of that approach can be found in scikit-build-core_.
+
+.. _scikit-build-core: https://github.com/scikit-build/scikit-build-core/blob/1b6ead0ee86e2c960b253b368256cbe1eb3fae69/src/scikit_build_core/_variants.py#L61-L98
