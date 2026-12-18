@@ -76,7 +76,7 @@ An example implementation follows::
             variant_metadata = VariantInfo.from_pyproject_toml_path(Path("pyproject.toml"))
             variant = variant_metadata.get_variant_desc(variant_label)
             if variant is None:
-                raise ValueError(f"No variant {variant_label!r} defined")
+                raise KeyError(f"No variant {variant_label!r} defined")
             namespaces = {vprop.namespace for vprop in variant.properties}
             requirements += variant_metadata.get_provider_requires(namespaces)
 
