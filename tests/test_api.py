@@ -53,7 +53,7 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
-from variantlib.protocols import VariantsJsonDict
+from variantlib.protocols import VariantMetadataDict
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -123,9 +123,9 @@ def test_get_variants_by_priority_roundtrip(
         },
     }
 
-    if (typed_variants_json := trycast(VariantsJsonDict, variants_json)) is None:
+    if (typed_variants_json := trycast(VariantMetadataDict, variants_json)) is None:
         raise ValueError(
-            f"Did not conform the `VariantsJsonDict` format: {variants_json}"
+            f"Did not conform the `VariantMetadataDict` format: {variants_json}"
         )
 
     assert get_variants_by_priority(variants_json=typed_variants_json) == combinations
@@ -218,9 +218,9 @@ def test_get_variants_by_priority_roundtrip_fuzz(
         },
     }
 
-    if (typed_variants_json := trycast(VariantsJsonDict, variants_json)) is None:
+    if (typed_variants_json := trycast(VariantMetadataDict, variants_json)) is None:
         raise ValueError(
-            f"Did not conform the `VariantsJsonDict` format: {variants_json}"
+            f"Did not conform the `VariantMetadataDict` format: {variants_json}"
         )
 
     assert get_variants_by_priority(variants_json=typed_variants_json) == combinations
@@ -352,11 +352,11 @@ def test_validate_variant(optional: bool) -> None:
 @pytest.mark.parametrize("label", ["foo", "xy1.2"])
 @pytest.mark.parametrize("deprecated_label_param", [False, True])
 def test_make_variant_dist_info(
-    pyproject_toml: dict[str, VariantsJsonDict] | None,
+    pyproject_toml: dict[str, VariantMetadataDict] | None,
     label: str,
     deprecated_label_param: bool,
 ) -> None:
-    expected: VariantsJsonDict = {
+    expected: VariantMetadataDict = {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: [],
@@ -693,7 +693,7 @@ def test_make_variant_dist_info_expand_aot_plugin_properties(
         },
     )
 
-    expected: VariantsJsonDict = {
+    expected: VariantMetadataDict = {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["aot_plugin"],
@@ -935,7 +935,7 @@ def test_make_variant_dist_info_expand_aot_plugin_properties_when_not_used() -> 
         },
     )
 
-    expected: VariantsJsonDict = {
+    expected: VariantMetadataDict = {
         VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["aot_plugin", "static_provider"],

@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any, Self
 
-    from variantlib.protocols import VariantInfoJsonDict
+    from variantlib.protocols import VariantDescriptionDict
 
 __all__ = [
     "VariantPyProjectToml",
@@ -89,6 +89,6 @@ class VariantPyProjectToml(VariantInfo):
         with path.open("rb") as f:
             return cls(tomllib.load(f))
 
-    def _process(self, variant_table: dict[str, VariantInfoJsonDict]) -> None:
+    def _process(self, variant_table: dict[str, VariantDescriptionDict]) -> None:
         validator = KeyTrackingValidator(PYPROJECT_TOML_TOP_KEY, variant_table)
         self._process_common(validator, build_requires_allowed=True)

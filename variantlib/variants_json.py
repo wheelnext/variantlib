@@ -18,7 +18,7 @@ from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
     from variantlib.protocols import (
-        VariantsJsonDict,
+        VariantMetadataDict,
     )
 
 __all__ = [
@@ -44,7 +44,7 @@ class VariantsJson(VariantInfo):
        or :func:`variantlib.models.variant_info.VariantInfo.from_json_str()`.
     """
 
-    def __init__(self, variants_json: VariantsJsonDict | VariantInfo) -> None:
+    def __init__(self, variants_json: VariantMetadataDict | VariantInfo) -> None:
         """
         Instantiate from the deserialized JSON metadata or a compatible instance.
 
@@ -80,6 +80,6 @@ class VariantsJson(VariantInfo):
         """Serialize variants.json as a JSON string"""
         return self.to_json_str()
 
-    def _process(self, variant_table: VariantsJsonDict) -> None:
+    def _process(self, variant_table: VariantMetadataDict) -> None:
         validator = KeyTrackingValidator(None, variant_table)
         self._process_common(validator, build_requires_allowed=False)

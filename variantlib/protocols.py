@@ -33,10 +33,10 @@ Typed variant metadata dictionaries
 These are typed dictionaries that can be used as type hints for variant metadata
 dictionaries.
 
-.. autoclass:: VariantsJsonDict
-.. autoclass:: PriorityJsonDict
-.. autoclass:: ProviderPluginJsonDict
-.. autoclass:: VariantInfoJsonDict
+.. autoclass:: VariantMetadataDict
+.. autoclass:: DefaultPrioritiesDict
+.. autoclass:: VariantProviderDict
+.. autoclass:: VariantDescriptionDict
 
 
 Plugin API protocols
@@ -54,16 +54,16 @@ from abc import abstractmethod
 from typing import Protocol, TypeAlias, TypedDict, runtime_checkable
 
 __all__ = [
+    "DefaultPrioritiesDict",
     "PluginType",
-    "PriorityJsonDict",
-    "ProviderPluginJsonDict",
+    "VariantDescriptionDict",
     "VariantFeatureConfigType",
     "VariantFeatureName",
     "VariantFeatureValue",
-    "VariantInfoJsonDict",
     "VariantLabel",
+    "VariantMetadataDict",
     "VariantNamespace",
-    "VariantsJsonDict",
+    "VariantProviderDict",
 ]
 
 # Type aliases for readability
@@ -83,7 +83,7 @@ VariantFeatureValue: TypeAlias = str
 #:   ``namespace``: :type:`list` [ :type:`VariantNamespace` ]
 #:     All variant namespaces used in variant wheels for a given package version,
 #:     ordered in decreasing priority.
-class PriorityJsonDict(TypedDict, total=False):
+class DefaultPrioritiesDict(TypedDict, total=False):
     namespace: list[VariantNamespace]
 
 
@@ -108,8 +108,8 @@ class PriorityJsonDict(TypedDict, total=False):
 #:     The API endpoint for the plugin (from ``requires`` or ``build-requires``).
 #:   ``feature-order``: :type:`list` [ :type:`VariantFeatureName` ]
 #:     The list controlling the order of compatible features (in ``static-properties``).
-ProviderPluginJsonDict = TypedDict(
-    "ProviderPluginJsonDict",
+VariantProviderDict = TypedDict(
+    "VariantProviderDict",
     {
         "requires": list[str],
         "build-requires": list[str],
@@ -130,7 +130,7 @@ ProviderPluginJsonDict = TypedDict(
 #: It has two levels. The first level keys are namespaces. The second level keys are
 #: feature names, and values are sets of feature values, converted to lists and sorted
 #: lexically.
-VariantInfoJsonDict = dict[
+VariantDescriptionDict = dict[
     VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]
 ]
 
@@ -140,19 +140,19 @@ VariantInfoJsonDict = dict[
 #: :required members:
 #:   ``$schema``: :type:`str`
 #:     The JSON schema URL.
-#:   ``default-priorities``: :type:`PriorityJsonDict`
+#:   ``default-priorities``: :type:`DefaultPrioritiesDict`
 #:     The dictionary with namespace priorities.
-#:   ``providers``: :type:`dict` [ :type:`VariantNamespace`, :type:`ProviderPluginJsonDict` ]
+#:   ``providers``: :type:`dict` [ :type:`VariantNamespace`, :type:`VariantProviderDict` ]
 #:     The mapping of variant namespaces into provider information.
-#:   ``variants``: :type:`dict` [ :type:`VariantLabel`, :type:`VariantInfoJsonDict` ]
+#:   ``variants``: :type:`dict` [ :type:`VariantLabel`, :type:`VariantDescriptionDict` ]
 #:     The mapping of variant labels into variant descriptions.
-VariantsJsonDict = TypedDict(
-    "VariantsJsonDict",
+VariantMetadataDict = TypedDict(
+    "VariantMetadataDict",
     {
         "$schema": str,
-        "default-priorities": PriorityJsonDict,
-        "providers": dict[VariantNamespace, ProviderPluginJsonDict],
-        "variants": dict[VariantLabel, VariantInfoJsonDict],
+        "default-priorities": DefaultPrioritiesDict,
+        "providers": dict[VariantNamespace, VariantProviderDict],
+        "variants": dict[VariantLabel, VariantDescriptionDict],
     },
     total=False,
 )

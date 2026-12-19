@@ -27,9 +27,9 @@ from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
     from variantlib.protocols import (
-        PriorityJsonDict,
-        ProviderPluginJsonDict,
-        VariantsJsonDict,
+        DefaultPrioritiesDict,
+        VariantMetadataDict,
+        VariantProviderDict,
     )
 
 
@@ -346,11 +346,11 @@ def test_roundtrip(variants_json_cls) -> None:
 
 
 def test_merge_variants(variants_json_cls) -> None:
-    priority_data: PriorityJsonDict = {
+    priority_data: DefaultPrioritiesDict = {
         VARIANT_INFO_NAMESPACE_KEY: ["a", "b"],
     }
 
-    provider_data: dict[str, ProviderPluginJsonDict] = {
+    provider_data: dict[str, VariantProviderDict] = {
         "a": {
             VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["a"],
             VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: "a:A",
@@ -361,7 +361,7 @@ def test_merge_variants(variants_json_cls) -> None:
         },
     }
 
-    json_a: VariantsJsonDict = {
+    json_a: VariantMetadataDict = {
         VARIANT_INFO_DEFAULT_PRIO_KEY: priority_data,
         VARIANT_INFO_PROVIDER_DATA_KEY: provider_data,
         VARIANT_INFO_VARIANT_DATA_KEY: {
@@ -375,7 +375,7 @@ def test_merge_variants(variants_json_cls) -> None:
             }
         },
     }
-    json_b: VariantsJsonDict = {
+    json_b: VariantMetadataDict = {
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["a"],
         },
