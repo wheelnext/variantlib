@@ -23,6 +23,7 @@ author = "variantlib authors"
 extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.intersphinx",
+    "sphinx_codeautolink",
 ]
 
 templates_path = ["_templates"]

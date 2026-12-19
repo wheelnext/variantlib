@@ -35,6 +35,7 @@ cli = [
 doc = [
     "furo",
     "sphinx",
+    "sphinx-codeautolink",
 ]
 dev = [
     { include-group = "doc" },
