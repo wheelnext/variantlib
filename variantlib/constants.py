@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from typing import Literal
@@ -33,10 +33,6 @@ __all__ = [
     "VARIANT_INFO_SCHEMA_KEY",
     "VARIANT_INFO_SCHEMA_URL",
     "VARIANT_INFO_VARIANT_DATA_KEY",
-    "PriorityJsonDict",
-    "ProviderPluginJsonDict",
-    "VariantInfoJsonDict",
-    "VariantsJsonDict",
 ]
 
 
@@ -123,47 +119,4 @@ VALIDATION_WHEEL_NAME_REGEX = re.compile(
     r"\.whl                               "  # ".whl" suffix
     r"                                    ",
     re.VERBOSE,
-)
-
-
-# ======================== Json TypedDict for the JSON format ======================== #
-
-# NOTE: Unfortunately, it is not possible as of today to use variables in the definition
-#       of TypedDict. Similarly also impossible to use the normal "class format" if a
-#       key uses the characted `-`.
-#
-#       For all these reasons and easier future maintenance - these classes have been
-#       added to this file instead of a more "format definition" file.
-
-
-class PriorityJsonDict(TypedDict, total=False):
-    namespace: list[str]
-
-
-ProviderPluginJsonDict = TypedDict(
-    "ProviderPluginJsonDict",
-    {
-        "build-requires": list[str],
-        "optional": bool,
-        "plugin-api": str | None,
-        "requires": list[str],
-        "static-properties": dict[str, list[str]],
-        "feature-order": list[str],
-        "builtin": str | None,
-    },
-    total=False,
-)
-
-VariantInfoJsonDict = dict[str, dict[str, list[str]]]
-
-
-VariantsJsonDict = TypedDict(
-    "VariantsJsonDict",
-    {
-        "$schema": str,
-        "default-priorities": PriorityJsonDict,
-        "providers": dict[str, ProviderPluginJsonDict],
-        "variants": dict[str, VariantInfoJsonDict],
-    },
-    total=False,
 )
