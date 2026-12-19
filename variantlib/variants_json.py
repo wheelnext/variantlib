@@ -17,7 +17,7 @@ from variantlib._internal.validators.keytracking import KeyTrackingValidator
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from variantlib.constants import (
+    from variantlib.protocols import (
         VariantsJsonDict,
     )
 

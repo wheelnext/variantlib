@@ -112,7 +112,6 @@ from variantlib._internal.utils import (
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VALIDATION_VARIANT_LABEL_REGEX,
-    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import (
@@ -123,7 +122,7 @@ from variantlib.models.variant import (
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from variantlib.protocols import VariantLabel, VariantNamespace
+    from variantlib.protocols import VariantLabel, VariantNamespace, VariantsJsonDict
 
 logger = logging.getLogger(__name__)
 

@@ -43,7 +43,6 @@ from variantlib.constants import (
     VARIANT_INFO_SCHEMA_KEY,
     VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
-    VariantsJsonDict,
 )
 from variantlib.errors import PluginError, ValidationError
 from variantlib.models import variant as vconfig
@@ -54,6 +53,7 @@ from variantlib.models.variant import (
     VariantValidationResult,
 )
 from variantlib.models.variant_info import ProviderInfo, VariantInfo
+from variantlib.protocols import VariantsJsonDict
 
 if TYPE_CHECKING:
     from collections.abc import Generator

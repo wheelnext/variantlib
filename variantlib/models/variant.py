@@ -36,12 +36,12 @@ from variantlib.constants import (
     VALIDATION_PROPERTY_REGEX,
     VALIDATION_VALUE_REGEX,
     VALIDATION_VARIANT_LABEL_REGEX,
-    VariantInfoJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.protocols import (
     VariantFeatureName,
     VariantFeatureValue,
+    VariantInfoJsonDict,
     VariantLabel,
     VariantNamespace,
 )

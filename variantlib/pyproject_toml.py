@@ -15,12 +15,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from variantlib._internal.validators.keytracking import KeyTrackingValidator
-from variantlib.constants import PYPROJECT_TOML_TOP_KEY, VariantInfoJsonDict
+from variantlib.constants import PYPROJECT_TOML_TOP_KEY
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any, Self
+
+    from variantlib.protocols import VariantInfoJsonDict
 
 __all__ = [
     "VariantPyProjectToml",

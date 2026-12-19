@@ -39,17 +39,17 @@ from variantlib.constants import (
     VARIANT_INFO_SCHEMA_KEY,
     VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
-    ProviderPluginJsonDict,
-    VariantInfoJsonDict,
-    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription
 from variantlib.protocols import (
+    ProviderPluginJsonDict,
     VariantFeatureName,
     VariantFeatureValue,
+    VariantInfoJsonDict,
     VariantLabel,
     VariantNamespace,
+    VariantsJsonDict,
 )
 
 if TYPE_CHECKING:

@@ -26,7 +26,7 @@ from variantlib.pyproject_toml import VariantPyProjectToml
 from variantlib.variants_json import VariantsJson
 
 if TYPE_CHECKING:
-    from variantlib.constants import (
+    from variantlib.protocols import (
         PriorityJsonDict,
         ProviderPluginJsonDict,
         VariantsJsonDict,

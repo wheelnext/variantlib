@@ -27,6 +27,18 @@ are defined, and the functions accept their underlying types directly.
 .. autoclass:: VariantFeatureValue
 
 
+Typed variant metadata dictionaries
+-----------------------------------
+
+.. autoclass:: VariantsJsonDict
+.. autoclass:: PriorityJsonDict
+.. autoclass:: ProviderPluginJsonDict
+.. autoclass:: VariantInfoJsonDict
+
+These are typed dictionaries that can be used as type hints for variant metadata
+dictionaries.
+
+
 Plugin API protocols
 --------------------
 
@@ -39,15 +51,19 @@ Plugin API protocols
 from __future__ import annotations
 
 from abc import abstractmethod
-from typing import Protocol, TypeAlias, runtime_checkable
+from typing import Protocol, TypeAlias, TypedDict, runtime_checkable
 
 __all__ = [
     "PluginType",
+    "PriorityJsonDict",
+    "ProviderPluginJsonDict",
     "VariantFeatureConfigType",
     "VariantFeatureName",
     "VariantFeatureValue",
+    "VariantInfoJsonDict",
     "VariantLabel",
     "VariantNamespace",
+    "VariantsJsonDict",
 ]
 
 # Type aliases for readability
@@ -55,6 +71,42 @@ VariantLabel: TypeAlias = str
 VariantNamespace: TypeAlias = str
 VariantFeatureName: TypeAlias = str
 VariantFeatureValue: TypeAlias = str
+
+
+# Typed dictionaries for variant metadata
+
+
+class PriorityJsonDict(TypedDict, total=False):
+    namespace: list[str]
+
+
+ProviderPluginJsonDict = TypedDict(
+    "ProviderPluginJsonDict",
+    {
+        "build-requires": list[str],
+        "optional": bool,
+        "plugin-api": str | None,
+        "requires": list[str],
+        "static-properties": dict[str, list[str]],
+        "feature-order": list[str],
+        "builtin": str | None,
+    },
+    total=False,
+)
+
+VariantInfoJsonDict = dict[str, dict[str, list[str]]]
+
+
+VariantsJsonDict = TypedDict(
+    "VariantsJsonDict",
+    {
+        "$schema": str,
+        "default-priorities": PriorityJsonDict,
+        "providers": dict[str, ProviderPluginJsonDict],
+        "variants": dict[str, VariantInfoJsonDict],
+    },
+    total=False,
+)
 
 
 @runtime_checkable
