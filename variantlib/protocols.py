@@ -79,6 +79,8 @@ VariantFeatureValue: TypeAlias = str
 
 #: Typed dictionary for ``default-priorities`` key.
 #:
+#: Defined in :pep:`825`.
+#:
 #: :required members:
 #:   ``namespace``: :type:`list` [ :type:`VariantNamespace` ]
 #:     All variant namespaces used in variant wheels for a given package version,
@@ -89,13 +91,16 @@ class DefaultPrioritiesDict(TypedDict, total=False):
 
 #: Typed dictionary for ``providers`` values.
 #:
+#: Defined in :pep:`850`, with extensions in :pep:`xxx`.
+#:
 #: :required, mutually exclusive members:
 #:   ``requires``: :type:`list` [ :type:`str` ]
 #:     A list of one or more dependency specifiers, specifying install-time provider
 #:     plugins.
 #:   ``build-requires``: :type:`list` [ :type:`str` ]
 #:     A list of one or more dependency specifiers, specifying build-time provider
-#:     plugins (used to populate ``static-properties`` at build time).
+#:     plugins (used to populate ``static-properties`` at build time). Defined in
+#:     :pep:`xxx`.
 #:   ``static-properties``: :type:`dict` [ :type:`VariantFeatureName`, :type:`list` [ :type:`VariantFeatureValue` ]]
 #:     The dictionary of static variant compatibility data.
 #:   ``builtin``: :type:`str`
@@ -127,6 +132,8 @@ VariantProviderDict = TypedDict(
 #: alias of :type:`dict` [ :type:`VariantNamespace`, :type:`dict` [ :type:`VariantFeatureName`,
 #: :type:`list` [ :type:`VariantFeatureValue` ]]]
 #:
+#: Defined in :pep:`825`.
+#:
 #: It has two levels. The first level keys are namespaces. The second level keys are
 #: feature names, and values are sets of feature values, converted to lists and sorted
 #: lexically.
@@ -136,6 +143,8 @@ VariantDescriptionDict = dict[
 
 #: Typed dictionary for complete variant metadata, i.e. the top-level JSON object or
 #: the ``variant`` table of ``pyproject.toml``.
+#:
+#: Defined in :pep:`825` with extensions in :pep:`850` and :pep:`xxx`.
 #:
 #: :required members:
 #:   ``$schema``: :type:`str`
