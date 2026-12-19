@@ -77,7 +77,7 @@ VariantFeatureValue: TypeAlias = str
 
 
 class PriorityJsonDict(TypedDict, total=False):
-    namespace: list[str]
+    namespace: list[VariantNamespace]
 
 
 ProviderPluginJsonDict = TypedDict(
@@ -87,23 +87,24 @@ ProviderPluginJsonDict = TypedDict(
         "optional": bool,
         "plugin-api": str | None,
         "requires": list[str],
-        "static-properties": dict[str, list[str]],
-        "feature-order": list[str],
+        "static-properties": dict[VariantFeatureName, list[VariantFeatureValue]],
+        "feature-order": list[VariantFeatureName],
         "builtin": str | None,
     },
     total=False,
 )
 
-VariantInfoJsonDict = dict[str, dict[str, list[str]]]
-
+VariantInfoJsonDict = dict[
+    VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]
+]
 
 VariantsJsonDict = TypedDict(
     "VariantsJsonDict",
     {
         "$schema": str,
         "default-priorities": PriorityJsonDict,
-        "providers": dict[str, ProviderPluginJsonDict],
-        "variants": dict[str, VariantInfoJsonDict],
+        "providers": dict[VariantNamespace, ProviderPluginJsonDict],
+        "variants": dict[VariantLabel, VariantInfoJsonDict],
     },
     total=False,
 )
