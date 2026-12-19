@@ -30,13 +30,13 @@ are defined, and the functions accept their underlying types directly.
 Typed variant metadata dictionaries
 -----------------------------------
 
+These are typed dictionaries that can be used as type hints for variant metadata
+dictionaries.
+
 .. autoclass:: VariantsJsonDict
 .. autoclass:: PriorityJsonDict
 .. autoclass:: ProviderPluginJsonDict
 .. autoclass:: VariantInfoJsonDict
-
-These are typed dictionaries that can be used as type hints for variant metadata
-dictionaries.
 
 
 Plugin API protocols
@@ -74,30 +74,78 @@ VariantFeatureValue: TypeAlias = str
 
 
 # Typed dictionaries for variant metadata
+# ruff: noqa: E501
 
 
+#: Typed dictionary for ``default-priorities`` key.
+#:
+#: :required members:
+#:   ``namespace``: :type:`list` [ :type:`VariantNamespace` ]
+#:     All variant namespaces used in variant wheels for a given package version,
+#:     ordered in decreasing priority.
 class PriorityJsonDict(TypedDict, total=False):
     namespace: list[VariantNamespace]
 
 
+#: Typed dictionary for ``providers`` values.
+#:
+#: :required, mutually exclusive members:
+#:   ``requires``: :type:`list` [ :type:`str` ]
+#:     A list of one or more dependency specifiers, specifying install-time provider
+#:     plugins.
+#:   ``build-requires``: :type:`list` [ :type:`str` ]
+#:     A list of one or more dependency specifiers, specifying build-time provider
+#:     plugins (used to populate ``static-properties`` at build time).
+#:   ``static-properties``: :type:`dict` [ :type:`VariantFeatureName`, :type:`list` [ :type:`VariantFeatureValue` ]]
+#:     The dictionary of static variant compatibility data.
+#:   ``builtin``: :type:`str`
+#:     The unique name identifying the builtin provider specified in a PEP.
+#:
+#: :optional members:
+#:   ``optional``: :type:`bool`
+#:     Whether the provider is optional.
+#:   ``plugin-api``: :type:`str` | :type:`None`
+#:     The API endpoint for the plugin (from ``requires`` or ``build-requires``).
+#:   ``feature-order``: :type:`list` [ :type:`VariantFeatureName` ]
+#:     The list controlling the order of compatible features (in ``static-properties``).
 ProviderPluginJsonDict = TypedDict(
     "ProviderPluginJsonDict",
     {
+        "requires": list[str],
         "build-requires": list[str],
+        "static-properties": dict[VariantFeatureName, list[VariantFeatureValue]],
+        "builtin": str | None,
         "optional": bool,
         "plugin-api": str | None,
-        "requires": list[str],
-        "static-properties": dict[VariantFeatureName, list[VariantFeatureValue]],
         "feature-order": list[VariantFeatureName],
-        "builtin": str | None,
     },
     total=False,
 )
 
+#: Dictionary alias for variant description:
+#:
+#: alias of :type:`dict` [ :type:`VariantNamespace`, :type:`dict` [ :type:`VariantFeatureName`,
+#: :type:`list` [ :type:`VariantFeatureValue` ]]]
+#:
+#: It has two levels. The first level keys are namespaces. The second level keys are
+#: feature names, and values are sets of feature values, converted to lists and sorted
+#: lexically.
 VariantInfoJsonDict = dict[
     VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]
 ]
 
+#: Typed dictionary for complete variant metadata, i.e. the top-level JSON object or
+#: the ``variant`` table of ``pyproject.toml``.
+#:
+#: :required members:
+#:   ``$schema``: :type:`str`
+#:     The JSON schema URL.
+#:   ``default-priorities``: :type:`PriorityJsonDict`
+#:     The dictionary with namespace priorities.
+#:   ``providers``: :type:`dict` [ :type:`VariantNamespace`, :type:`ProviderPluginJsonDict` ]
+#:     The mapping of variant namespaces into provider information.
+#:   ``variants``: :type:`dict` [ :type:`VariantLabel`, :type:`VariantInfoJsonDict` ]
+#:     The mapping of variant labels into variant descriptions.
 VariantsJsonDict = TypedDict(
     "VariantsJsonDict",
     {
