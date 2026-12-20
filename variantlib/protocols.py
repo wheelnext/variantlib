@@ -144,11 +144,13 @@ VariantDescriptionDict = dict[
 #: Typed dictionary for complete variant metadata, i.e. the top-level JSON object or
 #: the ``variant`` table of ``pyproject.toml``.
 #:
-#: Defined in :pep:`825` with extensions in :pep:`850` and :pep:`xxx`.
+#: Defined in :pep:`825` with extensions in :pep:`850` and :pep:`xxx`. All the keys
+#: listed here are required in the ``variant.json`` and index-level metadata JSON file.
+#: They may be required in ``pyproject.toml`` depending on the build backend.
 #:
-#: :required members:
+#: :members:
 #:   ``$schema``: :type:`str`
-#:     The JSON schema URL.
+#:     The JSON schema URL. Present only in JSON format.
 #:   ``default-priorities``: :type:`DefaultPrioritiesDict`
 #:     The dictionary with namespace priorities.
 #:   ``providers``: :type:`dict` [ :type:`VariantNamespace`, :type:`VariantProviderDict` ]
