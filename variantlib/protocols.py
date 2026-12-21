@@ -110,12 +110,15 @@ class DefaultPrioritiesDict(TypedDict, total=False):
 #:     The unique name identifying the builtin provider specified in a PEP.
 #:
 #: :optional members:
-#:   ``optional``: :type:`bool`
+#:   ``optional``: :type:`bool` = ``False``
 #:     Whether the provider is optional.
 #:   ``plugin-api``: :type:`str` | :type:`None`
-#:     The API endpoint for the plugin (from ``requires`` or ``build-requires``).
+#:     The API endpoint for the plugin. Used with ``requires`` or ``build-requires``).
+#:     The default is determined from the first dependency string in these lists.
 #:   ``feature-order``: :type:`list` [ :type:`VariantFeatureName` ]
-#:     The list controlling the order of compatible features (in ``static-properties``).
+#:     The list controlling the order of compatible features. Used with
+#:     ``static-properties``, required if more than one feature is specified in that
+#:     dictionary.
 VariantProviderDict = TypedDict(
     "VariantProviderDict",
     {
