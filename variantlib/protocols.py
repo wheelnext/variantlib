@@ -77,15 +77,18 @@ VariantFeatureValue: TypeAlias = str
 # ruff: noqa: E501
 
 
-#: Typed dictionary for ``default-priorities`` key.
-#:
-#: Defined in :pep:`825`.
-#:
-#: :required members:
-#:   ``namespace``: :type:`list` [ :type:`VariantNamespace` ]
-#:     All variant namespaces used in variant wheels for a given package version,
-#:     ordered in decreasing priority.
 class DefaultPrioritiesDict(TypedDict, total=False):
+    """
+    Typed dictionary for ``default-priorities`` key.
+
+    Defined in :pep:`825`.
+
+    :required members:
+      ``namespace``: :type:`list` [ :type:`VariantNamespace` ]
+        All variant namespaces used in variant wheels for a given package version,
+        ordered in decreasing priority.
+    """
+
     namespace: list[VariantNamespace]
 
 
