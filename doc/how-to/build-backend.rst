@@ -175,6 +175,68 @@ An example implementation follows::
 Building the variant wheel
 ==========================
 
+Building a variant wheel follows essentially the same process as building a regular
+wheel, except that the metadata directory contains the ``variant.json`` file. The
+process is the same as when `preparing the variant metadata`_. Per :pep:`517`, if the
+caller provides a prepared metadata directory, the backend must copy it into the wheel.
+Otherwise, it should follow essentially the same process, except that ``variant.json``
+is written into the wheel rather than a directory.
+
+The build backend may provide additional extensions for altering the build process
+according to the properties of the variant being built. For example, if it provides user
+with the ability to specify build scripts, it may provide said scripts with access to
+the selected variant description, or it may support altering the C compiler flags
+according to the CPU variant selected.
+
+An example of a trivial implementation follows::
+
+    from __future__ import annotations
+
+    import os
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from typing import TYPE_CHECKING
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    if TYPE_CHECKING:
+        from typing import Any
+
+
+    def build_wheel(
+        wheel_directory: str,
+        config_settings: dict[Any, Any] | None = None,
+        metadata_directory: str | None = None,
+    ):
+        if config_settings is None:
+            config_settings = {}
+
+        with TemporaryDirectory() as temp_dir:
+            # to keep things simple, reuse prepare_metadata_for_build_wheel()
+            if metadata_directory is None:
+                metadata_directory = str(
+                    Path(temp_dir)
+                    / prepare_metadata_for_build_wheel(temp_dir, config_settings)
+                )
+
+            # example code to start writing a wheel file
+            assert metadata_directory.endswith(".dist-info")
+            metadata_path = Path(metadata_directory)
+            name_version = metadata_path.name.removesuffix(".dist-info")
+            wheel_filename = f"{name_version}-py3-none-any.whl"
+            wheel_path = Path(wheel_directory) / wheel_filename
+
+            with ZipFile(wheel_path, "w", compression=ZIP_DEFLATED) as wheel_file:
+                for dirpath, dirnames, filenames in os.walk(metadata_path):
+                    relative_dir = Path(dirpath).relative_to(metadata_path.parent)
+                    for filename in filenames:
+                        wheel_file.write(
+                            Path(dirpath) / filename, arcname=relative_dir / filename
+                        )
+
+                # (add actual Python sources here)
+
+            return wheel_filename
+
 
 Note on variantlib dependency
 =============================
