@@ -112,7 +112,6 @@ from variantlib._internal.utils import (
 from variantlib.constants import (
     NULL_VARIANT_LABEL,
     VALIDATION_VARIANT_LABEL_REGEX,
-    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import (
@@ -123,7 +122,7 @@ from variantlib.models.variant import (
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
-    from variantlib.protocols import VariantLabel, VariantNamespace
+    from variantlib.protocols import VariantLabel, VariantMetadataDict, VariantNamespace
 
 logger = logging.getLogger(__name__)
 
@@ -139,7 +138,7 @@ __all__ = [
 
 def get_variants_by_priority(
     *,
-    variants_json: VariantsJsonDict | VariantInfo,
+    variants_json: VariantMetadataDict | VariantInfo,
     venv_python_executable: str | pathlib.Path | None = None,
     enable_optional_plugins: bool | list[VariantNamespace] = False,
 ) -> list[VariantDescription]:

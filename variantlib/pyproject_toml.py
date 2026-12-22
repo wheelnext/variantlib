@@ -15,12 +15,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from variantlib._internal.validators.keytracking import KeyTrackingValidator
-from variantlib.constants import PYPROJECT_TOML_TOP_KEY, VariantInfoJsonDict
+from variantlib.constants import PYPROJECT_TOML_TOP_KEY
 from variantlib.models.variant_info import VariantInfo
 
 if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any, Self
+
+    from variantlib.protocols import VariantDescriptionDict
 
 __all__ = [
     "VariantPyProjectToml",
@@ -87,6 +89,6 @@ class VariantPyProjectToml(VariantInfo):
         with path.open("rb") as f:
             return cls(tomllib.load(f))
 
-    def _process(self, variant_table: dict[str, VariantInfoJsonDict]) -> None:
+    def _process(self, variant_table: dict[str, VariantDescriptionDict]) -> None:
         validator = KeyTrackingValidator(PYPROJECT_TOML_TOP_KEY, variant_table)
         self._process_common(validator, build_requires_allowed=True)

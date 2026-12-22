@@ -36,10 +36,10 @@ from variantlib.constants import (
     VALIDATION_PROPERTY_REGEX,
     VALIDATION_VALUE_REGEX,
     VALIDATION_VARIANT_LABEL_REGEX,
-    VariantInfoJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.protocols import (
+    VariantDescriptionDict,
     VariantFeatureName,
     VariantFeatureValue,
     VariantLabel,
@@ -303,7 +303,7 @@ class VariantDescription(BaseModel):
         # Source: https://docs.python.org/3/library/hashlib.html#hashlib.hash.hexdigest
         return hash_object.hexdigest()[:VARIANT_HASH_LENGTH]
 
-    def to_dict(self) -> VariantInfoJsonDict:
+    def to_dict(self) -> VariantDescriptionDict:
         data = asdict(self)
 
         result: defaultdict[str, dict[str, list[str]]] = defaultdict(
@@ -319,7 +319,7 @@ class VariantDescription(BaseModel):
         return dict(result)
 
     @classmethod
-    def from_dict(cls, data: VariantInfoJsonDict, label: VariantLabel) -> Self:
+    def from_dict(cls, data: VariantDescriptionDict, label: VariantLabel) -> Self:
         vprops = [
             VariantProperty(namespace=namespace, feature=key, value=vprop_val)
             for namespace, vdata in data.items()

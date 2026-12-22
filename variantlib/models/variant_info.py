@@ -39,17 +39,17 @@ from variantlib.constants import (
     VARIANT_INFO_SCHEMA_KEY,
     VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
-    ProviderPluginJsonDict,
-    VariantInfoJsonDict,
-    VariantsJsonDict,
 )
 from variantlib.errors import ValidationError
 from variantlib.models.variant import VariantDescription
 from variantlib.protocols import (
+    VariantDescriptionDict,
     VariantFeatureName,
     VariantFeatureValue,
     VariantLabel,
+    VariantMetadataDict,
     VariantNamespace,
+    VariantProviderDict,
 )
 
 if TYPE_CHECKING:
@@ -136,8 +136,8 @@ class ProviderInfo:
     def _to_dict(
         self,
         allow_build_requires: bool = True,
-    ) -> ProviderPluginJsonDict:
-        ret: ProviderPluginJsonDict = {}
+    ) -> VariantProviderDict:
+        ret: VariantProviderDict = {}
         if self.requires:
             ret[VARIANT_INFO_PROVIDER_REQUIRES_KEY] = self.requires
         if self.optional:
@@ -201,7 +201,7 @@ class VariantInfo:
     @classmethod
     def from_json_data(
         cls: type[Self],
-        json_data: VariantsJsonDict,
+        json_data: VariantMetadataDict,
         require_one_variant: bool | VariantLabel = False,
     ) -> Self:
         """
@@ -509,7 +509,7 @@ class VariantInfo:
             )
 
         with validator.get(
-            VARIANT_INFO_VARIANT_DATA_KEY, dict[str, VariantInfoJsonDict], {}
+            VARIANT_INFO_VARIANT_DATA_KEY, dict[str, VariantDescriptionDict], {}
         ) as variants:
             validator.list_matches_re(VALIDATION_VARIANT_LABEL_REGEX)
             variant_labels = list(variants.keys())
@@ -518,7 +518,7 @@ class VariantInfo:
             for variant_label in variant_labels:
                 with validator.get(
                     variant_label,
-                    VariantInfoJsonDict,
+                    VariantDescriptionDict,
                     ignore_subkeys=True,
                 ) as packed_vdesc:
                     vdesc = VariantDescription.from_dict(
@@ -557,7 +557,7 @@ class VariantInfo:
     def _to_dict(
         self,
         allow_build_requires: bool = True,
-    ) -> VariantsJsonDict:
+    ) -> VariantMetadataDict:
         return {
             VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
             VARIANT_INFO_DEFAULT_PRIO_KEY: {
