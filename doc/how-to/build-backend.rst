@@ -8,10 +8,15 @@ PEP 517 API integration
 =======================
 
 :pep:`xxx` requires that variant wheels are never built by default. The recommended way
-to enable building them is to add a ``variant-label`` parameter to the :pep:`517` build
-backend hooks that can be used to request building a variant wheel with specific label.
-If that parameter is passed, variant support is enabled; otherwise, the build backend
-behaves as before.
+to enable building them is to add a ``variant-label`` key to the ``config_settings``
+dictionary in the :pep:`517` build backend hooks. If that parameter is passed, variant
+support is enabled and the variant with the specified label is built; otherwise, the
+build backend behaves as before. In that case, building variant wheels is done by an
+invocation like:
+
+.. code-block:: bash
+
+    python -m build -w -Cvariant-label=foo
 
 Of the build hooks:
 
