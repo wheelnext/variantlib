@@ -16,7 +16,7 @@ behaves as before.
 Of the build hooks:
 
 - ``get_requires_for_build_wheel()`` ought to be defined and include packages required
-  for variant provider plugin among the returned package list.
+  for variant provider plugins in the returned package list.
 - ``prepare_metadata_for_build_wheel()`` (if defined) ought to include the variant
   metadata in the produced ``.dist-info`` directory.
 - ``build_wheel()`` ought to build the actual variant wheel.
@@ -66,7 +66,7 @@ An example implementation follows::
         from typing import Any
 
 
-    def get_requires_for_build_wheel(config_settings: dict[Any, Any] | None) -> list[str]:
+    def get_requires_for_build_wheel(config_settings: dict[Any, Any] | None = None) -> list[str]:
         if config_settings is None:
             config_settings = {}
 
@@ -130,7 +130,7 @@ An example implementation follows::
 
 
     def prepare_metadata_for_build_wheel(
-        metadata_directory: str, config_settings: dict[Any, Any] | None
+        metadata_directory: str, config_settings: dict[Any, Any] | None = None
     ) -> str:
         if config_settings is None:
             config_settings = {}
@@ -251,7 +251,7 @@ installed. One possibility is to define an extra for it, e.g.:
 
 .. code-block:: toml
 
-    [optional-dependencies]
+    [project.optional-dependencies]
     variant = ["variantlib"]
 
 and then expect users defining variants to request it:
