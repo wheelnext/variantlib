@@ -181,11 +181,17 @@ Building the variant wheel
 ==========================
 
 Building a variant wheel follows essentially the same process as building a regular
-wheel, except that the metadata directory contains the ``variant.json`` file. The
-process is the same as when `preparing the variant metadata`_. Per :pep:`517`, if the
-caller provides a prepared metadata directory, the backend must copy it into the wheel.
-Otherwise, it should follow essentially the same process, except that ``variant.json``
-is written into the wheel rather than a directory.
+wheel, with two exceptions: the filename contains an additional variant label suffix,
+and the metadata directory contains the ``variant.json`` file. That is:
+
+1. Prepare the variant metadata file. Per :pep:`517`, if the caller provided a prepared
+   metadata directory, the backend must copy it into the wheel and may assume that all
+   the verification steps were performed. Otherwise, follow the same algorithm as when
+   `preparing the variant metadata`_, except that ``variant.json`` is written into the
+   wheel rather than a directory.
+
+2. Append the requested variant label into the wheel filename, after the tags, separated
+   by a minus-hyphen.
 
 The build backend may provide additional extensions for altering the build process
 according to the properties of the variant being built. For example, if it provides user
@@ -214,6 +220,7 @@ An example of a trivial implementation follows::
     ):
         if config_settings is None:
             config_settings = {}
+        variant_label = config_settings.get("variant-label")
 
         with TemporaryDirectory() as temp_dir:
             # to keep things simple, reuse prepare_metadata_for_build_wheel()
@@ -227,7 +234,11 @@ An example of a trivial implementation follows::
             assert metadata_directory.endswith(".dist-info")
             metadata_path = Path(metadata_directory)
             name_version = metadata_path.name.removesuffix(".dist-info")
-            wheel_filename = f"{name_version}-py3-none-any.whl"
+            suffix = "py3-none-any"
+            # when building a variant wheel, append the variant label
+            if variant_label is not None:
+                suffix += f"-{variant_label}"
+            wheel_filename = f"{name_version}-{suffix}.whl"
             wheel_path = Path(wheel_directory) / wheel_filename
 
             with ZipFile(wheel_path, "w", compression=ZIP_DEFLATED) as wheel_file:
