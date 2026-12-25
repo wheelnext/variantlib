@@ -23,6 +23,8 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_DATA_KEY,
     VARIANT_INFO_PROVIDER_PLUGIN_API_KEY,
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
+    VARIANT_INFO_SCHEMA_KEY,
+    VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
 )
 from variantlib.errors import PluginError, ValidationError
@@ -367,6 +369,7 @@ def test_load_plugin_invalid_arg() -> None:
         ),
         VariantInfo.from_json_data(
             {
+                VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {
                     VARIANT_INFO_NAMESPACE_KEY: ["test_namespace", "second_namespace"]
                 },

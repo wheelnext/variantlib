@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import copy
 import json
+import re
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -362,6 +364,7 @@ def test_merge_variants(variants_json_cls) -> None:
     }
 
     json_a: VariantMetadataDict = {
+        VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: priority_data,
         VARIANT_INFO_PROVIDER_DATA_KEY: provider_data,
         VARIANT_INFO_VARIANT_DATA_KEY: {
@@ -376,6 +379,7 @@ def test_merge_variants(variants_json_cls) -> None:
         },
     }
     json_b: VariantMetadataDict = {
+        VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: ["a"],
         },
@@ -392,6 +396,7 @@ def test_merge_variants(variants_json_cls) -> None:
     }
     merged = variants_json_cls(
         {
+            VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
             VARIANT_INFO_DEFAULT_PRIO_KEY: priority_data,
             VARIANT_INFO_PROVIDER_DATA_KEY: provider_data,
             VARIANT_INFO_VARIANT_DATA_KEY: {
@@ -482,6 +487,7 @@ def test_null_variant_label(variants_json_cls):
     ):
         variants_json_cls(
             {
+                VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "x": {
@@ -499,6 +505,7 @@ def test_null_variant_label(variants_json_cls):
     ):
         variants_json_cls(
             {
+                VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "x": {
@@ -518,6 +525,7 @@ def test_build_requires(variants_json_cls):
     ):
         variants_json_cls(
             {
+                VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "x": {
@@ -537,6 +545,7 @@ def test_missing_provider_for_variant(variants_json_cls) -> None:
     ):
         variants_json_cls(
             {
+                VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
                 VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
                 VARIANT_INFO_PROVIDER_DATA_KEY: {
                     "x": {
@@ -544,5 +553,59 @@ def test_missing_provider_for_variant(variants_json_cls) -> None:
                     }
                 },
                 VARIANT_INFO_VARIANT_DATA_KEY: {"test": {"z": {"y": ["x"]}}},
+            }
+        )
+
+
+def test_missing_schema() -> None:
+    with pytest.raises(
+        ValidationError,
+        match=re.escape(f"{VARIANT_INFO_SCHEMA_KEY}: required key not found"),
+    ):
+        VariantInfo.from_json_data(
+            {
+                VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
+                VARIANT_INFO_PROVIDER_DATA_KEY: {
+                    "x": {
+                        VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["example"],
+                    }
+                },
+                VARIANT_INFO_VARIANT_DATA_KEY: {"test": {"x": {"y": ["z"]}}},
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    ("schema_url", "valid"),
+    [
+        # early versions, not compatible anymore
+        ("https://variants-schema.wheelnext.dev/v0.0.3.json", False),
+        # PEP 825 schema, does not support providers
+        ("https://variants-schema.wheelnext.dev/peps/825/v0.1.0.json", False),
+        # PEP 850 schema, legacy/accidental URL
+        ("https://variants-schema.wheelnext.dev/v0.2.0.json", True),
+        # PEP 850 schema, modern URL
+        ("https://variants-schema.wheelnext.dev/peps/850/v0.2.0.json", True),
+    ],
+)
+def test_schema_compat(schema_url: str, valid: bool) -> None:
+    expected = (
+        nullcontext()
+        if valid
+        else pytest.raises(
+            ValidationError, match=re.escape(f"Unknown schema: {schema_url}")
+        )
+    )
+    with expected:
+        VariantInfo.from_json_data(
+            {
+                VARIANT_INFO_SCHEMA_KEY: schema_url,
+                VARIANT_INFO_DEFAULT_PRIO_KEY: {VARIANT_INFO_NAMESPACE_KEY: ["x"]},
+                VARIANT_INFO_PROVIDER_DATA_KEY: {
+                    "x": {
+                        VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["example"],
+                    }
+                },
+                VARIANT_INFO_VARIANT_DATA_KEY: {"test": {"x": {"y": ["z"]}}},
             }
         )

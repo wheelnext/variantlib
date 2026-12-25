@@ -54,6 +54,11 @@ VARIANT_INFO_PROVIDER_FEATURE_ORDER_KEY: Literal["feature-order"] = "feature-ord
 VARIANT_INFO_PROVIDER_BUILTIN_KEY: Literal["builtin"] = "builtin"
 VARIANT_INFO_SCHEMA_KEY: Literal["$schema"] = "$schema"
 VARIANT_INFO_SCHEMA_URL = "https://variants-schema.wheelnext.dev/peps/850/v0.2.0.json"
+VARIANT_INFO_SCHEMA_SUPPORTED_URLS = [
+    VARIANT_INFO_SCHEMA_URL,
+    # URL accidentally previously output by variantlib
+    "https://variants-schema.wheelnext.dev/v0.2.0.json",
+]
 VARIANT_INFO_VARIANT_DATA_KEY: Literal["variants"] = "variants"
 
 PYPROJECT_TOML_TOP_KEY = "variant"

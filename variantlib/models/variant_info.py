@@ -37,6 +37,7 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
     VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
     VARIANT_INFO_SCHEMA_KEY,
+    VARIANT_INFO_SCHEMA_SUPPORTED_URLS,
     VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
 )
@@ -221,7 +222,9 @@ class VariantInfo:
 
         validator = KeyTrackingValidator(None, json_data)
         ret = cls()
-        ret._process_common(validator, build_requires_allowed=False)
+        ret._process_common(
+            validator, build_requires_allowed=False, verify_schema_url=True
+        )
 
         if require_one_variant is not False:
             if len(ret.variants) != 1:
@@ -346,8 +349,16 @@ class VariantInfo:
         return self.variants.get(label)
 
     def _process_common(
-        self, validator: KeyTrackingValidator, build_requires_allowed: bool
+        self,
+        validator: KeyTrackingValidator,
+        build_requires_allowed: bool,
+        verify_schema_url: bool = False,
     ) -> None:
+        if verify_schema_url:
+            with validator.get(VARIANT_INFO_SCHEMA_KEY, str) as schema_url:
+                if schema_url not in VARIANT_INFO_SCHEMA_SUPPORTED_URLS:
+                    raise ValidationError(f"Unknown schema: {schema_url}")
+
         with (
             validator.get(VARIANT_INFO_DEFAULT_PRIO_KEY, dict[str, Any], {}),
             validator.get(

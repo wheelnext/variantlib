@@ -198,6 +198,7 @@ def test_get_variants_by_priority_roundtrip_fuzz(
     combinations: list[VariantDescription] = [*list(get_or_skip_combinations())]
 
     variants_json = {
+        VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
         VARIANT_INFO_DEFAULT_PRIO_KEY: {
             VARIANT_INFO_NAMESPACE_KEY: namespace_priorities,
         },
