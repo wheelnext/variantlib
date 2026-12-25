@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -575,18 +576,27 @@ def test_missing_schema() -> None:
 
 
 @pytest.mark.parametrize(
-    "schema_url",
+    ("schema_url", "valid"),
     [
         # early versions, not compatible anymore
-        "https://variants-schema.wheelnext.dev/v0.0.3.json",
+        ("https://variants-schema.wheelnext.dev/v0.0.3.json", False),
         # PEP 825 schema, does not support providers
-        "https://variants-schema.wheelnext.dev/peps/825/v0.1.0.json",
+        ("https://variants-schema.wheelnext.dev/peps/825/v0.1.0.json", False),
+        # PEP 850 schema, legacy/accidental URL
+        ("https://variants-schema.wheelnext.dev/v0.2.0.json", True),
+        # PEP 850 schema, modern URL
+        ("https://variants-schema.wheelnext.dev/peps/850/v0.2.0.json", True),
     ],
 )
-def test_invalid_schema(schema_url: str) -> None:
-    with pytest.raises(
-        ValidationError, match=re.escape(f"Unknown schema: {schema_url}")
-    ):
+def test_schema_compat(schema_url: str, valid: bool) -> None:
+    expected = (
+        nullcontext()
+        if valid
+        else pytest.raises(
+            ValidationError, match=re.escape(f"Unknown schema: {schema_url}")
+        )
+    )
+    with expected:
         VariantInfo.from_json_data(
             {
                 VARIANT_INFO_SCHEMA_KEY: schema_url,

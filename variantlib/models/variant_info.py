@@ -37,6 +37,7 @@ from variantlib.constants import (
     VARIANT_INFO_PROVIDER_REQUIRES_KEY,
     VARIANT_INFO_PROVIDER_STATIC_PROPERTIES_KEY,
     VARIANT_INFO_SCHEMA_KEY,
+    VARIANT_INFO_SCHEMA_SUPPORTED_URLS,
     VARIANT_INFO_SCHEMA_URL,
     VARIANT_INFO_VARIANT_DATA_KEY,
 )
@@ -355,7 +356,7 @@ class VariantInfo:
     ) -> None:
         if verify_schema_url:
             with validator.get(VARIANT_INFO_SCHEMA_KEY, str) as schema_url:
-                if schema_url not in (VARIANT_INFO_SCHEMA_URL,):
+                if schema_url not in VARIANT_INFO_SCHEMA_SUPPORTED_URLS:
                     raise ValidationError(f"Unknown schema: {schema_url}")
 
         with (
