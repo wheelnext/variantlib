@@ -299,6 +299,10 @@ class PluginLoader(BasePluginLoader):
                 namespace: provider_info.static_properties
                 for namespace, provider_info in variant_info.providers.items()
                 if provider_info.static_properties
+                and (
+                    not provider_info.optional
+                    or self._optional_provider_enabled(namespace)
+                )
             },
         )
 
@@ -314,6 +318,8 @@ class PluginLoader(BasePluginLoader):
         return not self._include_aot_plugins
 
     def _optional_provider_enabled(self, namespace: str) -> bool:
+        """Determine if optional provider for ``namespace`` was enabled"""
+
         # if enable_optional_plugins is a bool, it controls all plugins
         if self._enable_optional_plugins in (False, True):
             assert isinstance(self._enable_optional_plugins, bool)

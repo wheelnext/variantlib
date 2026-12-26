@@ -621,3 +621,63 @@ def test_package_defined_properties(include_aot_plugins: bool) -> None:
         else:
             with pytest.raises(AssertionError):
                 loader.get_all_configs()
+
+
+@pytest.mark.parametrize(
+    ("optional", "enabled"),
+    [
+        (False, False),
+        (True, False),
+        (True, True),
+        (True, ["private"]),
+        (True, ["another"]),
+    ],
+)
+def test_package_defined_properties_optional(
+    optional: bool, enabled: bool | list[str]
+) -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=[
+            "private",
+        ],
+        providers={
+            "private": ProviderInfo(
+                optional=optional,
+                static_properties={
+                    "baz": ["v5", "v6"],
+                },
+            ),
+        },
+    )
+
+    plugin_used = True
+    if optional is True:
+        plugin_used = False
+    if enabled is True:
+        plugin_used = True
+    if isinstance(enabled, list) and "private" in enabled:
+        plugin_used = True
+
+    namespaces = {"private"}
+    configs = {
+        "private": ProviderConfig(
+            namespace="private",
+            configs=[
+                VariantFeatureConfig(
+                    name="baz",
+                    values=[
+                        "v5",
+                        "v6",
+                    ],
+                    multi_value=False,
+                ),
+            ],
+        ),
+    }
+    if not plugin_used:
+        namespaces = set()
+        configs = {}
+
+    with PluginLoader(variant_info, enable_optional_plugins=enabled) as loader:
+        assert set(loader.namespaces) == namespaces
+        assert loader.get_supported_configs() == configs
