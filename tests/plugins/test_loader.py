@@ -294,11 +294,11 @@ def test_namespace_instantiation_returns_incorrect_type(
 def test_namespaces(
     mocked_plugin_loader: BasePluginLoader,
 ) -> None:
-    assert mocked_plugin_loader.namespaces == [
+    assert mocked_plugin_loader.namespaces == {
         "test_namespace",
         "second_namespace",
         "incompatible_namespace",
-    ]
+    }
 
 
 def test_non_callable_plugin() -> None:
@@ -307,7 +307,7 @@ def test_non_callable_plugin() -> None:
         "second_namespace": "tests.mocked_plugins:OBJECT_B",
     }
     with DictPluginLoader(plugins) as loader:
-        assert loader.namespaces == ["test_namespace", "second_namespace"]
+        assert loader.namespaces == {"test_namespace", "second_namespace"}
 
 
 def test_plugin_module() -> None:
@@ -316,7 +316,7 @@ def test_plugin_module() -> None:
             "module_namespace": "tests.mocked_plugin_as_module",
         }
     ) as loader:
-        assert loader.namespaces == ["module_namespace"]
+        assert loader.namespaces == {"module_namespace"}
 
 
 def test_load_plugin_invalid_arg() -> None:
@@ -492,7 +492,7 @@ def test_optional_plugins(value: bool | list[VariantNamespace], expected: bool) 
 )
 def test_empty_plugin_list(loader_call: Callable[[], BasePluginLoader]) -> None:
     with loader_call() as loader:
-        assert loader.namespaces == []
+        assert loader.namespaces == set()
         assert loader.get_all_configs() == {}
         assert loader.get_supported_configs() == {}
 
@@ -554,7 +554,7 @@ def test_package_defined_properties(include_aot_plugins: bool) -> None:
         },
     )
 
-    namespaces = {"test_namespace"}
+    namespaces = {"test_namespace", "private"}
     configs = {
         "test_namespace": ProviderConfig(
             namespace="test_namespace",
@@ -611,7 +611,7 @@ def test_package_defined_properties(include_aot_plugins: bool) -> None:
         )
 
     with PluginLoader(variant_info, include_aot_plugins=include_aot_plugins) as loader:
-        assert set(loader.namespaces) == namespaces
+        assert loader.namespaces == namespaces
         assert loader.get_supported_configs() == configs
         if include_aot_plugins:
             configs["test_namespace"].configs[0].values.extend(["val1c", "val1d"])

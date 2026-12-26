@@ -18,9 +18,9 @@ def test_plugins_list(
     assert (
         capsys.readouterr().out
         == """\
-test_namespace
-second_namespace
 incompatible_namespace
+second_namespace
+test_namespace
 """
     )
 

@@ -269,10 +269,12 @@ class BasePluginLoader:
         }
 
     @property
-    def namespaces(self) -> list[str]:
+    def namespaces(self) -> set[VariantNamespace]:
         self._check_plugins_loaded()
         assert self._namespace_map is not None
-        return list(self._namespace_map.values())
+        return set(self._namespace_map.values()) | set(
+            self._package_defined_properties.keys()
+        )
 
 
 class PluginLoader(BasePluginLoader):
@@ -296,6 +298,7 @@ class PluginLoader(BasePluginLoader):
             package_defined_properties={
                 namespace: provider_info.static_properties
                 for namespace, provider_info in variant_info.providers.items()
+                if provider_info.static_properties
             },
         )
 
