@@ -306,17 +306,6 @@ class PluginLoader(BasePluginLoader):
             },
         )
 
-    def _use_static_properties_for_provider(self, provider_data: ProviderInfo) -> bool:
-        """Returns True if we should read properties from metadata"""
-        # for install-time providers, we always query the plugin
-        if provider_data.requires:
-            return False
-        # when there is no plugin, we always use metadata
-        if not provider_data.build_requires:
-            return True
-        # otherwise, query the plugin if build-time querying is enabled
-        return not self._include_aot_plugins
-
     def _optional_provider_enabled(self, namespace: str) -> bool:
         """Determine if optional provider for ``namespace`` was enabled"""
 
@@ -329,13 +318,21 @@ class PluginLoader(BasePluginLoader):
         return namespace in self._enable_optional_plugins
 
     def _plugin_enabled(self, namespace: str, provider_data: ProviderInfo) -> bool:
+        """Determine if external plugin should be loaded"""
+
+        # filtering implies we never load this plugin
         if self._filter_plugins is not None and namespace not in self._filter_plugins:
             return False
 
         if provider_data.builtin is not None:
             raise RuntimeError("Builtin providers are not supported at the time")
 
-        if self._use_static_properties_for_provider(provider_data):
+        # if we have static-properties, there is nothing to load
+        if provider_data.static_properties:
+            return False
+
+        # load build-time plugins only if requested
+        if provider_data.build_requires and not self._include_aot_plugins:
             return False
 
         if provider_data.optional and not self._optional_provider_enabled(namespace):
