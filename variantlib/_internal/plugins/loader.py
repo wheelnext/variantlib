@@ -180,10 +180,22 @@ class BasePluginLoader:
                 },
             )
 
-        self._call_subprocess(normalized_plugin_apis, {"load": {}})
-
-        for namespace, plugin_api in plugin_apis.items():
             self._namespace_map[plugin_api] = namespace
+
+        # Currently we assume that PDPs are only specified for plugins with
+        # static-properties, and therefore there must be no overlap with
+        # regular plugins.
+        assert not (
+            set(self._namespace_map.values()).intersection(
+                self._package_defined_properties.keys()
+            )
+        ), (
+            f"package_defined_properties ({self._package_defined_properties.keys()}) "
+            f"must not overlap with plugins ({self._namespace_map.values()})"
+        )
+
+        if self._namespace_map:
+            self._call_subprocess(normalized_plugin_apis, {"load": {}})
 
     def _check_plugins_loaded(self) -> None:
         if self._namespace_map is None:
@@ -209,7 +221,7 @@ class BasePluginLoader:
                 ],
             )
             for namespace, features in self._package_defined_properties.items()
-            if namespace not in self._namespace_map.values() and features
+            if features
         }
 
         if not self._namespace_map:
