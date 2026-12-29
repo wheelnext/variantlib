@@ -27,10 +27,12 @@ if TYPE_CHECKING:
 
     from variantlib.models.variant_info import ProviderInfo, VariantInfo
     from variantlib.protocols import (
+        PluginType,
         VariantFeatureName,
         VariantFeatureValue,
         VariantNamespace,
     )
+
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,7 @@ class BasePluginLoader:
     """Load and query plugins"""
 
     _namespace_map: dict[str, VariantNamespace] | None = None
+    _plugin_overrides: dict[str, type[PluginType]]
     _python_executable: Path
 
     def __init__(
@@ -51,6 +54,7 @@ class BasePluginLoader:
             VariantNamespace, dict[VariantFeatureName, list[VariantFeatureValue]]
         ]
         | None = None,
+        plugin_overrides: dict[str, type[PluginType]] | None = None,
     ) -> None:
         self._python_executable = (
             venv_python_executable
@@ -58,6 +62,7 @@ class BasePluginLoader:
             else Path(sys.executable)
         )
         self._package_defined_properties = package_defined_properties or {}
+        self._plugin_overrides = plugin_overrides or {}
 
     def __enter__(self) -> Self:
         if self._namespace_map is not None:
@@ -180,10 +185,29 @@ class BasePluginLoader:
                 },
             )
 
-        self._call_subprocess(normalized_plugin_apis, {"load": {}})
-
-        for namespace, plugin_api in plugin_apis.items():
             self._namespace_map[plugin_api] = namespace
+
+        # Currently we assume that PDPs are only specified for plugins with
+        # static-properties, and therefore there must be no overlap with
+        # regular plugins.
+        assert not (
+            set(self._namespace_map.values()).intersection(
+                self._package_defined_properties.keys()
+            )
+        ), (
+            f"package_defined_properties ({self._package_defined_properties.keys()}) "
+            f"must not overlap with plugins ({self._namespace_map.values()})"
+        )
+
+        # Make sure we do not load plugins that were overrode.
+        assert not (
+            set(self._namespace_map.values()).intersection(
+                self._plugin_overrides.keys()
+            )
+        )
+
+        if self._namespace_map:
+            self._call_subprocess(normalized_plugin_apis, {"load": {}})
 
     def _check_plugins_loaded(self) -> None:
         if self._namespace_map is None:
@@ -209,8 +233,21 @@ class BasePluginLoader:
                 ],
             )
             for namespace, features in self._package_defined_properties.items()
-            if namespace not in self._namespace_map.values() and features
+            if features
         }
+
+        for namespace, plugin_override in self._plugin_overrides.items():
+            provider_cfgs[namespace] = ProviderConfig(
+                namespace,
+                configs=[
+                    VariantFeatureConfig(
+                        name=vfeat_cfg.name,
+                        values=list(vfeat_cfg.values),
+                        multi_value=vfeat_cfg.multi_value,
+                    )
+                    for vfeat_cfg in getattr(plugin_override, method)()
+                ],
+            )
 
         if not self._namespace_map:
             return provider_cfgs
@@ -272,8 +309,10 @@ class BasePluginLoader:
     def namespaces(self) -> set[VariantNamespace]:
         self._check_plugins_loaded()
         assert self._namespace_map is not None
-        return set(self._namespace_map.values()) | set(
-            self._package_defined_properties.keys()
+        return (
+            set(self._namespace_map.values())
+            | set(self._package_defined_properties.keys())
+            | set(self._plugin_overrides.keys())
         )
 
 
@@ -287,6 +326,7 @@ class PluginLoader(BasePluginLoader):
         enable_optional_plugins: bool | list[VariantNamespace] = False,
         filter_plugins: list[VariantNamespace] | None = None,
         include_aot_plugins: bool = False,
+        plugin_overrides: dict[str, type[PluginType]] | None = None,
     ) -> None:
         self._variant_info = variant_info
         self._enable_optional_plugins = enable_optional_plugins
@@ -301,6 +341,14 @@ class PluginLoader(BasePluginLoader):
                 if provider_info.static_properties
                 and (
                     not provider_info.optional
+                    or self._optional_provider_enabled(namespace)
+                )
+            },
+            plugin_overrides={
+                namespace: override
+                for namespace, override in (plugin_overrides or {}).items()
+                if (
+                    not variant_info.providers[namespace].optional
                     or self._optional_provider_enabled(namespace)
                 )
             },
@@ -322,6 +370,9 @@ class PluginLoader(BasePluginLoader):
 
         # filtering implies we never load this plugin
         if self._filter_plugins is not None and namespace not in self._filter_plugins:
+            return False
+
+        if namespace in self._plugin_overrides:
             return False
 
         if provider_data.builtin is not None:
@@ -376,7 +427,9 @@ class EntryPointPluginLoader(BasePluginLoader):
         self,
         venv_python_executable: Path | None = None,
     ) -> None:
-        super().__init__(venv_python_executable=venv_python_executable)
+        super().__init__(
+            venv_python_executable=venv_python_executable,
+        )
 
     def _load_all_plugins(self) -> None:
         if self._namespace_map is not None:
@@ -430,7 +483,9 @@ class DictPluginLoader(BasePluginLoader):
         venv_python_executable: Path | None = None,
     ) -> None:
         self._plugin_apis = plugin_apis
-        super().__init__(venv_python_executable=venv_python_executable)
+        super().__init__(
+            venv_python_executable=venv_python_executable,
+        )
 
     def _load_all_plugins(self) -> None:
         if self._namespace_map is not None:

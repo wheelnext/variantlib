@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import tomllib
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -623,6 +624,17 @@ def test_package_defined_properties(include_aot_plugins: bool) -> None:
                 loader.get_all_configs()
 
 
+def plugin_use_expected(
+    namespace: str, optional: bool, enabled: bool | list[str]
+) -> bool:
+    if optional is False:
+        return True
+    if enabled in (False, True):
+        return enabled
+    assert isinstance(enabled, list)
+    return namespace in enabled
+
+
 @pytest.mark.parametrize(
     ("optional", "enabled"),
     [
@@ -650,14 +662,6 @@ def test_package_defined_properties_optional(
         },
     )
 
-    plugin_used = True
-    if optional is True:
-        plugin_used = False
-    if enabled is True:
-        plugin_used = True
-    if isinstance(enabled, list) and "private" in enabled:
-        plugin_used = True
-
     namespaces = {"private"}
     configs = {
         "private": ProviderConfig(
@@ -674,10 +678,157 @@ def test_package_defined_properties_optional(
             ],
         ),
     }
-    if not plugin_used:
+    if not plugin_use_expected("private", optional, enabled):
         namespaces = set()
         configs = {}
 
     with PluginLoader(variant_info, enable_optional_plugins=enabled) as loader:
         assert set(loader.namespaces) == namespaces
         assert loader.get_supported_configs() == configs
+
+
+class MockedPluginOverride(PluginType):
+    @classmethod
+    def get_all_configs(cls) -> list[VariantFeatureConfigType]:
+        return [
+            VariantFeatureConfig("ov1", ["ov1val", "ov2val"], multi_value=False),
+        ]
+
+    @classmethod
+    def get_supported_configs(cls) -> list[VariantFeatureConfigType]:
+        return [
+            VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+        ]
+
+
+@pytest.mark.parametrize(
+    ("optional", "enabled"),
+    [
+        (False, False),
+        (True, False),
+        (True, True),
+        (True, ["private"]),
+        (True, ["another"]),
+    ],
+)
+def test_plugin_overrides(optional: bool, enabled: bool | list[str]) -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=[
+            "test_namespace",
+            "second_namespace",
+        ],
+        providers={
+            "test_namespace": ProviderInfo(
+                requires=["variantlib"],
+                plugin_api="tests.mocked_plugins:PluginThatDoesNotExist",
+                optional=optional,
+            ),
+            "second_namespace": ProviderInfo(
+                requires=["variantlib"], plugin_api="tests.mocked_plugins:MockedPluginB"
+            ),
+        },
+    )
+
+    expected_namespaces = {"second_namespace"}
+    expected_all_configs = {
+        "second_namespace": ProviderConfig(
+            namespace="second_namespace",
+            configs=[
+                VariantFeatureConfig(
+                    "name3", ["val3a", "val3b", "val3c"], multi_value=False
+                ),
+            ],
+        )
+    }
+    expected_supported_configs = {
+        "second_namespace": ProviderConfig(
+            namespace="second_namespace",
+            configs=[
+                VariantFeatureConfig("name3", ["val3a"], multi_value=False),
+            ],
+        )
+    }
+
+    if plugin_use_expected("test_namespace", optional, enabled):
+        expected_namespaces.add("test_namespace")
+        expected_all_configs["test_namespace"] = ProviderConfig(
+            namespace="test_namespace",
+            configs=[
+                VariantFeatureConfig("ov1", ["ov1val", "ov2val"], multi_value=False),
+            ],
+        )
+        expected_supported_configs["test_namespace"] = ProviderConfig(
+            namespace="test_namespace",
+            configs=[
+                VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+            ],
+        )
+
+    with PluginLoader(
+        variant_info,
+        plugin_overrides={"test_namespace": MockedPluginOverride},
+        include_aot_plugins=True,
+        enable_optional_plugins=enabled,
+    ) as loader:
+        assert set(loader.namespaces) == expected_namespaces
+        assert loader.get_all_configs() == expected_all_configs
+        assert loader.get_supported_configs() == expected_supported_configs
+
+
+@pytest.mark.parametrize(
+    ("optional", "enabled"),
+    [
+        (False, False),
+        (True, False),
+        (True, True),
+        (True, ["test_namespace"]),
+        (True, ["another"]),
+    ],
+)
+def test_plugin_overrides_builtin(optional: bool, enabled: bool | list[str]) -> None:
+    variant_info = VariantInfo(
+        namespace_priorities=[
+            "test_namespace",
+        ],
+        providers={
+            "test_namespace": ProviderInfo(
+                builtin="frobnicate",
+                optional=optional,
+            ),
+        },
+    )
+
+    expected = (
+        nullcontext()
+        if plugin_use_expected("test_namespace", optional, enabled)
+        else pytest.raises(RuntimeError)
+    )
+
+    with (
+        expected,
+        PluginLoader(
+            variant_info,
+            plugin_overrides={"test_namespace": MockedPluginOverride},
+            include_aot_plugins=True,
+            enable_optional_plugins=enabled,
+        ) as loader,
+    ):
+        assert set(loader.namespaces) == {"test_namespace"}
+        assert loader.get_all_configs() == {
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig(
+                        "ov1", ["ov1val", "ov2val"], multi_value=False
+                    ),
+                ],
+            ),
+        }
+        assert loader.get_supported_configs() == {
+            "test_namespace": ProviderConfig(
+                namespace="test_namespace",
+                configs=[
+                    VariantFeatureConfig("ov1", ["ov1val"], multi_value=False),
+                ],
+            ),
+        }
