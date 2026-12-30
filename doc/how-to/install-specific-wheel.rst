@@ -58,6 +58,7 @@ explicitly.
 
 
     def split_filename(filename: str) -> WheelFilename:
+        # Note: this implementation is not robust against invalid filenames.
         components = filename.removesuffix(".whl").split("-")
         # There must be 5 to 7 components.
         assert len(components) in (5, 6, 7)
