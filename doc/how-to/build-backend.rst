@@ -1,8 +1,8 @@
 .. highlight:: python
 
-===============================================
-Implementing build backend support for variants
-===============================================
+=======================================
+Build variant wheels (in build backend)
+=======================================
 
 PEP 517 API integration
 =======================
