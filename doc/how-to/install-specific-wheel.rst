@@ -51,7 +51,7 @@ explicitly.
         project: str
         version: str
         build: str | None
-        py_tag: str
+        python_tag: str
         abi_tag: str
         platform_tag: str
         variant_label: str | None
