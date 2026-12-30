@@ -6,7 +6,7 @@ Install a specific variant wheel
 
 The recommended algorithm for installing a local variant wheel is outlined in
 :pep:`825`. It largely matches the process used for regular wheels, except for
-the four additional steps related to variant support:
+the three additional steps related to variant support:
 
 1. Determining whether the wheel in question is a variant wheel and reading its
    metadata; see: :doc:`how to read variant metadata <read-variant-metadata>`.
@@ -18,7 +18,7 @@ the four additional steps related to variant support:
    :func:`get_variant_environment_dict() <variantlib.api.get_variant_environment_dict>`
    function.
 
-The example implementaton provided below demonstrates these steps. As an optimization,
+The example implementation provided below demonstrates these steps. As an optimization,
 Platform tag compatibility check is performed early. The variant-specific logic triggers
 only when working with a variant wheel: the code reads variant metadata, verifies
 whether the required variant provider plugins are installed, uses them to check whether
@@ -70,6 +70,8 @@ tool.
                 namespaces, include_aot_plugins=False
             ):
                 req = Requirement(dependency)
+                if req.marker is not None and not req.marker.evaluate():
+                    continue
                 try:
                     installed_version = importlib.metadata.version(req.name)
                 except importlib.metadata.PackageNotFoundError:

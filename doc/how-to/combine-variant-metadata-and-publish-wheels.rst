@@ -15,6 +15,10 @@ wheels, with two notable exceptions:
    index server by combining the variant metadata from the uploaded wheels, or manually
    by the publisher and uploaded along the variant wheels.
 
+If additional wheels with different variant metadata (to the degree permitted by
+:pep:`825`) are uploaded after the initial release, the index-level metadata file needs
+to be updated as well.
+
 
 Combining metadata from multiple variant wheels
 ===============================================
