@@ -98,22 +98,29 @@ in order:
 1. Open ``variant.json`` from within the wheel file and process it, ensuring that the
    metadata correctly identifies exactly one variant, and its label matches the label in
    the filename.
-2. Check whether the variant is compatible with the system and filter its properties to
+2. Ensure that the necessary variant providers are available, usually by installing
+   trusted provider packages in an isolated environment. The requirements can be
+   obtained using
+   :meth:`VariantInfo.get_provider_requires(..., include_aot_plugins=False) <variantlib.models.variant_info.VariantInfo.get_provider_requires>`.
+3. Check whether the variant is compatible with the system and filter its properties to
    contain only compatible values, for further processing.
-3. Use these values to fill the ``extra_env_markers`` dictionary that can be passed
+4. Use these values to fill the ``extra_env_markers`` dictionary that can be passed
    afterwards to :external:meth:`packaging.markers.Marker.evaluate()`.
 
 Note that the provided code does not account for installing variant providers; instead,
 it relies on them being already installed in the environment. A real implementation will
-need to query the required providers and ensure that trusted versions of them are
-available, as specified in :pep:`850`. Presumably, this will reuse the isolated
-environment and package installation logic already present in the tool.
+likely need to determine which provider plugins are trusted, create an isolated
+environment and install them there, as specified in :pep:`850`. Presumably, this will
+reuse the isolated environment and package installation logic already present in the
+tool.
 
 .. code-block::
 
+    import importlib.metadata
     from pathlib import Path
     from zipfile import ZipFile
 
+    from packaging.requirements import Requirement
     from packaging.tags import parse_tag, sys_tags
     from variantlib.api import check_variant_supported, get_variant_environment_dict
     from variantlib.models.variant_info import VariantInfo
@@ -122,6 +129,8 @@ environment and package installation logic already present in the tool.
     def install_wheel(path: Path) -> None:
         wheel_fn = split_filename(path.name)
 
+        # Verify Platform compatibility tag compatibility first, to avoid unnecessarily
+        # calling variant provider plugins.
         exploded_tags = parse_tag(
             f"{wheel_fn.python_tag}-{wheel_fn.abi_tag}-{wheel_fn.platform_tag}"
         )
@@ -131,16 +140,43 @@ environment and package installation logic already present in the tool.
         with ZipFile(path) as wheel_file:
             extra_env_markers = {}
 
+            # Perform the variant-specific steps only if the file is a variant wheel.
             if wheel_fn.variant_label is not None:
+                # Read the variant metadata and check its correctness.
                 with wheel_file.open(
                     f"{wheel_fn.project}-{wheel_fn.version}.dist-info/variant.json"
                 ) as f:
                     variant_metadata = VariantInfo.from_json_str(
                         f.read(), require_one_variant=wheel_fn.variant_label
                     )
+
+                # Verify that the required variant provider plugins are installed. This
+                # demonstrates how to query needed plugins. A real implementation would need
+                # to securely install provider plugins in a virtual environment instead.
+                namespaces = {
+                    vprop.namespace for vprop in variant_metadata.variant_desc.properties
+                }
+                for dependency in variant_metadata.get_provider_requires(
+                    namespaces, include_aot_plugins=False
+                ):
+                    req = Requirement(dependency)
+                    try:
+                        installed_version = importlib.metadata.version(req.name)
+                    except importlib.metadata.PackageNotFoundError:
+                        raise RuntimeError(
+                            f"Provider plugin not installed: {req}"
+                        ) from None
+                    if installed_version not in req.specifier:
+                        raise RuntimeError(
+                            f"Installed provider plugin version does not meet requirements: need: {req}, have: {installed_version}"
+                        )
+
+                # Check whether the variant wheel is compatible with the system and obtain
+                # a filtered version of variant description.
                 vdesc = check_variant_supported(variant_info=variant_metadata)
                 if vdesc is None:
                     raise RuntimeError(f"{path} not compatible per variant metadata")
+                # Obtain the environment marker dictionary for the filtered description.
                 extra_env_markers.update(get_variant_environment_dict(vdesc))
 
             # Proceed with the installation as usual.
