@@ -20,10 +20,11 @@ Combining metadata from multiple variant wheels
 ===============================================
 
 Irrespective of the method used, the algorithm for obtaining the combined metadata is
-the same: iterate over the variant wheels, read their metadata and use
-:meth:`VariantInfo.merge() <variantlib.models.variant_info.VariantInfo.merge>` to merge
-one instance into another. The library verifies that the metadata is consistent, and
-raises a :class:`~variantlib.errors.ValidationError` if it is not.
+the same: iterate over the variant wheels, :doc:`read their metadata
+<read-variant-metadata>` and use :meth:`VariantInfo.merge()
+<variantlib.models.variant_info.VariantInfo.merge>` to merge one instance into another.
+The library verifies that the metadata is consistent, and raises a
+:class:`~variantlib.errors.ValidationError` if it is not.
 
 The provided example additionally asserts that wheels for a single project version have
 been passed, as combining metadata makes sense only in that case.
