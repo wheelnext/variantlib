@@ -1,8 +1,8 @@
 .. highlight:: python
 
-==================================================
-Implementing support for installing a single wheel
-==================================================
+================================
+Install a specific variant wheel
+================================
 
 The recommended algorithm for installing a local variant wheel is outlined in
 :pep:`825`. It largely matches the process used for regular wheels, except for
