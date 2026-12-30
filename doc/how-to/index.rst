@@ -6,4 +6,5 @@ How-tos
    :caption: Contents:
 
    build-backend
+   read-variant-metadata
    install-specific-wheel
