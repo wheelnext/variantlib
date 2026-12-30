@@ -1,11 +1,8 @@
 .. highlight:: python
 
 ==================================================
-Implementing support for installing variant wheels
+Implementing support for installing a single wheel
 ==================================================
-
-Installing a local wheel
-========================
 
 The recommended algorithm for installing a local variant wheel is outlined in
 :pep:`825`. It largely matches the process used for regular wheels, except for
@@ -26,7 +23,7 @@ the four additional steps related to variant support:
 
 
 Parsing the wheel filename
---------------------------
+==========================
 
 A regular wheel filename consists of 5 or 6 hyphen-separated components: a normalized
 project name, version, optional build tag and the three platform compatibility tags.

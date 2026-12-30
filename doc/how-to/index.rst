@@ -6,4 +6,4 @@ How-tos
    :caption: Contents:
 
    build-backend
-   install-wheel
+   install-specific-wheel
