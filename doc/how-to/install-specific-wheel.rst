@@ -9,14 +9,14 @@ The recommended algorithm for installing a local variant wheel is outlined in
 the three additional steps related to variant support:
 
 1. Determining whether the wheel in question is a variant wheel and reading its
-   metadata; see: :doc:`how to read variant metadata <read-variant-metadata>`.
+   metadata; see: :doc:`how to read variant metadata <read-variant-metadata>`. The
+   subsequent steps apply only if it is a variant wheel.
 2. Determining whether the variant properties are compatible with the system
    (usually using :func:`check_variant_supported()
    <variantlib.api.check_variant_supported>`).
 3. Accounting for the variant information while processing environment markers
    in the dependency strings. The marker values can be obtained from
-   :func:`get_variant_environment_dict() <variantlib.api.get_variant_environment_dict>`
-   function.
+   :func:`~variantlib.api.get_variant_environment_dict` function.
 
 The example implementation provided below demonstrates these steps. As an optimization,
 Platform tag compatibility check is performed early. The variant-specific logic triggers
