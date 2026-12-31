@@ -9,3 +9,4 @@ How-tos
    read-variant-metadata
    combine-variant-metadata-and-publish-wheels
    install-specific-wheel
+   select-local-wheel
