@@ -30,7 +30,7 @@ it relies on them being already installed in the environment. A real implementat
 likely need to determine which provider plugins are trusted, create an isolated
 environment and install them there, as specified in :pep:`850`. Presumably, this will
 reuse the isolated environment and package installation logic already present in the
-tool.
+tool. Optional providers are disabled unconditionally as well.
 
 .. code-block::
 
@@ -89,7 +89,9 @@ tool.
             # demonstrates how to query needed plugins. A real implementation would need
             # to securely install provider plugins in a virtual environment instead.
             namespaces = {
-                vprop.namespace for vprop in variant_metadata.variant_desc.properties
+                vprop.namespace
+                for vprop in variant_metadata.variant_desc.properties
+                if not variant_metadata.providers[vprop.namespace].optional
             }
             check_provider_plugins_installed(variant_metadata, namespaces)
 
