@@ -141,6 +141,7 @@ def get_variants_by_priority(
     variants_json: VariantMetadataDict | VariantInfo,
     venv_python_executable: str | pathlib.Path | None = None,
     enable_optional_plugins: bool | list[VariantNamespace] = False,
+    filter_variants: list[VariantLabel] | None = None,
 ) -> list[VariantDescription]:
     """
     Determine compatible variants and return them in order of preference.
@@ -159,6 +160,8 @@ def get_variants_by_priority(
     :param enable_optional_plugins: Enable optional plugins. Can either be a boolean to
                                     enable or disable all optional plugins, or a list of
                                     namespaces to enable.
+    :param filter_variants: Consider only variant labels in the provided list. If not
+                            specified, all variants in the metadata are used.
     :return: The list of compatible variant description, from the most preferable to the
              least preferable. If no variants are compatible, an empty list is returned.
     """
@@ -166,6 +169,8 @@ def get_variants_by_priority(
     supported_vprops = []
     if not isinstance(variants_json, VariantInfo):
         variants_json = VariantInfo.from_json_data(variants_json)
+    if filter_variants is None:
+        filter_variants = list(variants_json.variants)
 
     assert all(vdesc.label == label for label, vdesc in variants_json.variants.items())
 
@@ -183,6 +188,7 @@ def get_variants_by_priority(
             {
                 vprop.namespace
                 for vdesc in variants_json.variants.values()
+                if vdesc.label in filter_variants
                 for vprop in vdesc.properties
             }
         ),
@@ -197,7 +203,11 @@ def get_variants_by_priority(
     config = VariantConfiguration.get_config()
 
     return sort_and_filter_supported_variants(
-        list(variants_json.variants.values()),
+        [
+            vdesc
+            for vdesc in variants_json.variants.values()
+            if vdesc.label in filter_variants
+        ],
         supported_vprops,
         namespace_priorities=aggregate_namespace_priorities(
             config.namespace_priorities,

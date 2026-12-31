@@ -982,3 +982,63 @@ def test_make_variant_dist_info_aot_plugin_disabled() -> None:
             variant_info=VariantInfo.from_pyproject_toml_data(PYPROJECT_TOML),
             expand_aot_plugin_properties=False,
         )
+
+
+def test_get_variants_by_priority_filter(
+    configs: list[ProviderConfig],
+) -> None:
+    namespace_priorities = ["test_namespace", "second_namespace"]
+    plugin_apis = {
+        "test_namespace": "tests.mocked_plugins:MockedPluginA",
+        "second_namespace": "tests.mocked_plugins:NonExistingPlugin",
+    }
+
+    # The null-variant is always the last one
+    combinations: list[VariantDescription] = [
+        VariantDescription(
+            [VariantProperty("test_namespace", "name1", "val1a")], label="foo"
+        ),
+        VariantDescription(
+            [VariantProperty("second_namespace", "name3", "val3a")], label="bar"
+        ),
+        VariantDescription([], label="null"),
+    ]
+
+    variants_json = {
+        VARIANT_INFO_SCHEMA_KEY: VARIANT_INFO_SCHEMA_URL,
+        VARIANT_INFO_DEFAULT_PRIO_KEY: {
+            VARIANT_INFO_NAMESPACE_KEY: namespace_priorities,
+        },
+        VARIANT_INFO_PROVIDER_DATA_KEY: {
+            namespace: {
+                VARIANT_INFO_PROVIDER_PLUGIN_API_KEY: plugin_api,
+                VARIANT_INFO_PROVIDER_REQUIRES_KEY: ["variantlib"],
+            }
+            for namespace, plugin_api in plugin_apis.items()
+        },
+        VARIANT_INFO_VARIANT_DATA_KEY: {
+            vdesc.label: vdesc.to_dict() for vdesc in combinations
+        },
+    }
+
+    if (typed_variants_json := trycast(VariantMetadataDict, variants_json)) is None:
+        raise ValueError(
+            f"Did not conform the `VariantMetadataDict` format: {variants_json}"
+        )
+
+    assert (
+        get_variants_by_priority(variants_json=typed_variants_json, filter_variants=[])
+        == []
+    )
+    assert (
+        get_variants_by_priority(
+            variants_json=typed_variants_json, filter_variants=["null"]
+        )
+        == combinations[-1:]
+    )
+    assert (
+        get_variants_by_priority(
+            variants_json=typed_variants_json, filter_variants=["foo"]
+        )
+        == combinations[:1]
+    )
