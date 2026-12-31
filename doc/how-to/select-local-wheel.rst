@@ -21,7 +21,7 @@ between multiple wheels for a particular project version typically involves:
    compatible variant descriptions.
 3. Selecting a candidate wheel based on variant preference, with fallback to platform
    compatibility tags and the build tag for tie-breaking.
-4. If the selected wheel is a variant wheel, accounting the variant information while
+4. If the selected wheel is a variant wheel, accounting for the variant information while
    processing environment markers in the dependency strings. The marker values can be
    obtained from :func:`~variantlib.api.get_variant_environment_dict` function, using
    the filtered descriptions produced by
