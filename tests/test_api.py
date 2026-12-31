@@ -79,11 +79,9 @@ def configs(
     return list(mocked_plugin_loader.get_supported_configs().values())
 
 
-@pytest.mark.parametrize("construct", [False, True])
 @pytest.mark.parametrize("explicit_null", [False, True])
 def test_get_variants_by_priority_roundtrip(
     configs: list[ProviderConfig],
-    construct: bool,
     explicit_null: bool,
 ) -> None:
     """Test that we can round-trip all combinations via variants.json and get the same
